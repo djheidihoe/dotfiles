@@ -2,7 +2,8 @@
 #
 # Part 1 runs for every bash, including the non-interactive ones nvim starts
 # for :! and :.! (nvim sets BASH_ENV to this file). Keep it quiet: no output.
-# Part 2 runs only in interactive shells.
+# Only environment, PATH and functions used inside nvim (ipcurl, ipscat).
+# Part 2 runs only in interactive shells. Everything else goes there.
 
 # ─── Part 1: environment, PATH, functions ────────────────────────────────────
 
@@ -58,115 +59,6 @@ esac
 
 # Local, untracked settings (secrets, work/obsidian paths). Same file fish uses.
 [ -f "$HOME/.config/fish/config.fish.ignored" ] && . "$HOME/.config/fish/config.fish.ignored"
-
-# Print the clipboard on every OS. macOS has a real pbpaste, so keep that one.
-if ! command -v pbpaste >/dev/null; then
-  pbpaste() {
-    if [ -r /dev/clipboard ]; then # Windows: Git Bash, Cygwin
-      tr -d '\r' </dev/clipboard
-    elif [ -n "$WAYLAND_DISPLAY" ] && command -v wl-paste >/dev/null; then
-      wl-paste --no-newline
-    elif [ -n "$DISPLAY" ] && command -v xclip >/dev/null; then
-      xclip -selection clipboard -o
-    elif [ -n "$DISPLAY" ] && command -v xsel >/dev/null; then
-      xsel --clipboard --output
-    elif command -v powershell.exe >/dev/null; then # WSL
-      powershell.exe -NoProfile -Command Get-Clipboard | tr -d '\r'
-    else
-      echo "pbpaste: no clipboard tool found (install wl-clipboard, xclip or xsel)" >&2
-      return 1
-    fi
-  }
-fi
-
-# Open files, folders and links with their default app, like open on macOS:
-# "open .", "open photo.png", "open https://example.com"
-if [[ $OSTYPE != darwin* ]]; then
-  open() {
-    local target result=0
-    [ $# -gt 0 ] || { echo "Usage: open <file, folder or link>..." >&2; return 1; }
-    for target in "$@"; do
-      case "$target" in
-      *://* | mailto:*) ;;
-      *) [ -e "$target" ] || { echo "open: $target does not exist" >&2; result=1; continue; } ;;
-      esac
-      _open_one "$target" || result=1
-    done
-    return $result
-  }
-
-  _open_one() {
-    local target=$1
-    if [[ $OSTYPE == msys* || $OSTYPE == cygwin* || -n $WSL_DISTRO_NAME ]]; then
-      case "$target" in
-      *://* | mailto:*) rundll32.exe url.dll,FileProtocolHandler "$target" ;;
-      *)
-        if [ -n "$WSL_DISTRO_NAME" ]; then target=$(wslpath -w "$target"); else target=$(cygpath -w "$target"); fi
-        explorer.exe "$target" || true # explorer reports an error even when it worked
-        ;;
-      esac
-    elif command -v xdg-open >/dev/null; then
-      (xdg-open "$target" >/dev/null 2>&1 &) # keep the terminal free
-    else
-      echo "open: xdg-open not found (install xdg-utils)" >&2
-      return 1
-    fi
-  }
-fi
-
-# Edit a config file or folder. If chezmoi manages it, edit the copy in the
-# dotfiles repo and apply it afterwards; otherwise edit it directly.
-edit_config() {
-  if command -v chezmoi >/dev/null && chezmoi source-path "$1" >/dev/null 2>&1; then
-    chezmoi edit --apply "$1"
-  else
-    $EDITOR "$1" # unquoted, so "code --wait" works too
-  fi
-}
-
-# mkdir if missing, then cd into it
-mkcd() { mkdir -p "$1" && cd "$1"; }
-
-# "compress folder" makes folder.tar.gz, "decompress folder.tar.gz" unpacks it here
-compress() {
-  [ -e "$1" ] || { echo "Usage: compress <file or folder>" >&2; return 1; }
-  tar -czf "${1%/}.tar.gz" "${1%/}"
-}
-decompress() {
-  [ -f "$1" ] || { echo "Usage: decompress <file.tar.gz>" >&2; return 1; }
-  tar -xzf "$1"
-}
-
-# Download the URL on the clipboard with yt-dlp
-ytll() {
-  local link
-  link=$(pbpaste)
-  echo "$link"
-  yt-dlp "$link"
-}
-
-# Save the web page on the clipboard as Markdown in output.md
-getmd() {
-  echo "Converting clipboard content to Markdown..."
-  echo "pandoc -f html -t markdown -o output.md \$(pbpaste)"
-  pandoc -f html -t markdown -o output.md "$(pbpaste)"
-}
-
-cpecho() {
-  local name
-  read -rp "Enter filename for transscript: " name
-  echo "$name"
-}
-
-# Transcribe the YouTube link on the clipboard into a file
-ytsf() {
-  local name link
-  read -rp "Enter filename for transscript: " name
-  link=$(pbpaste)
-  echo "$name"
-  echo "$link"
-  mash ai youtube-transcribe "$link" | tee "$name"
-}
 
 # HTTP status lookup from the copy in this repo
 ipcurl() {
@@ -280,6 +172,109 @@ sff() {
       find . -type f -exec stat -f '%m%t%N' {} +
     fi | sort -rn | cut -f2- | ff
   ) && [ -n "$file" ] && scp "$file" "$1"
+}
+
+# Print the clipboard on every OS. macOS has a real pbpaste, so keep that one.
+if ! command -v pbpaste >/dev/null; then
+  pbpaste() {
+    if [ -r /dev/clipboard ]; then # Windows: Git Bash, Cygwin
+      tr -d '\r' </dev/clipboard
+    elif [ -n "$WAYLAND_DISPLAY" ] && command -v wl-paste >/dev/null; then
+      wl-paste --no-newline
+    elif [ -n "$DISPLAY" ] && command -v xclip >/dev/null; then
+      xclip -selection clipboard -o
+    elif [ -n "$DISPLAY" ] && command -v xsel >/dev/null; then
+      xsel --clipboard --output
+    elif command -v powershell.exe >/dev/null; then # WSL
+      powershell.exe -NoProfile -Command Get-Clipboard | tr -d '\r'
+    else
+      echo "pbpaste: no clipboard tool found (install wl-clipboard, xclip or xsel)" >&2
+      return 1
+    fi
+  }
+fi
+
+# Open files, folders and links with their default app, like open on macOS:
+# "open .", "open photo.png", "open https://example.com"
+if [[ $OSTYPE != darwin* ]]; then
+  open() {
+    local target result=0
+    [ $# -gt 0 ] || { echo "Usage: open <file, folder or link>..." >&2; return 1; }
+    for target in "$@"; do
+      case "$target" in
+      *://* | mailto:*) ;;
+      *) [ -e "$target" ] || { echo "open: $target does not exist" >&2; result=1; continue; } ;;
+      esac
+      _open_one "$target" || result=1
+    done
+    return $result
+  }
+
+  _open_one() {
+    local target=$1
+    if [[ $OSTYPE == msys* || $OSTYPE == cygwin* || -n $WSL_DISTRO_NAME ]]; then
+      case "$target" in
+      *://* | mailto:*) rundll32.exe url.dll,FileProtocolHandler "$target" ;;
+      *)
+        if [ -n "$WSL_DISTRO_NAME" ]; then target=$(wslpath -w "$target"); else target=$(cygpath -w "$target"); fi
+        explorer.exe "$target" || true # explorer reports an error even when it worked
+        ;;
+      esac
+    elif command -v xdg-open >/dev/null; then
+      (xdg-open "$target" >/dev/null 2>&1 &) # keep the terminal free
+    else
+      echo "open: xdg-open not found (install xdg-utils)" >&2
+      return 1
+    fi
+  }
+fi
+
+# Edit a config file or folder. If chezmoi manages it, edit the copy in the
+# dotfiles repo and apply it afterwards; otherwise edit it directly.
+edit_config() {
+  if command -v chezmoi >/dev/null && chezmoi source-path "$1" >/dev/null 2>&1; then
+    chezmoi edit --apply "$1"
+  else
+    $EDITOR "$1" # unquoted, so "code --wait" works too
+  fi
+}
+
+# mkdir if missing, then cd into it
+mkcd() { mkdir -p "$1" && cd "$1"; }
+
+# "compress folder" makes folder.tar.gz, "decompress folder.tar.gz" unpacks it here
+compress() {
+  [ -e "$1" ] || { echo "Usage: compress <file or folder>" >&2; return 1; }
+  tar -czf "${1%/}.tar.gz" "${1%/}"
+}
+decompress() {
+  [ -f "$1" ] || { echo "Usage: decompress <file.tar.gz>" >&2; return 1; }
+  tar -xzf "$1"
+}
+
+# Download the URL on the clipboard with yt-dlp
+ytll() {
+  local link
+  link=$(pbpaste)
+  echo "$link"
+  yt-dlp "$link"
+}
+
+# Save the web page on the clipboard as Markdown in output.md
+getmd() {
+  echo "Converting clipboard content to Markdown..."
+  echo "pandoc -f html -t markdown -o output.md \$(pbpaste)"
+  pandoc -f html -t markdown -o output.md "$(pbpaste)"
+}
+
+# Transcribe the YouTube link on the clipboard into a file
+ytsf() {
+  local name link
+  read -rp "Enter filename for transscript: " name
+  link=$(pbpaste)
+  echo "$name"
+  echo "$link"
+  mash ai youtube-transcribe "$link" | tee "$name"
 }
 
 # Aliases (the fish abbreviations)
