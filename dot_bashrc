@@ -79,6 +79,41 @@ if ! command -v pbpaste >/dev/null; then
   }
 fi
 
+# Open files, folders and links with their default app, like open on macOS:
+# "open .", "open photo.png", "open https://example.com"
+if [[ $OSTYPE != darwin* ]]; then
+  open() {
+    local target result=0
+    [ $# -gt 0 ] || { echo "Usage: open <file, folder or link>..." >&2; return 1; }
+    for target in "$@"; do
+      case "$target" in
+      *://* | mailto:*) ;;
+      *) [ -e "$target" ] || { echo "open: $target does not exist" >&2; result=1; continue; } ;;
+      esac
+      _open_one "$target" || result=1
+    done
+    return $result
+  }
+
+  _open_one() {
+    local target=$1
+    if [[ $OSTYPE == msys* || $OSTYPE == cygwin* || -n $WSL_DISTRO_NAME ]]; then
+      case "$target" in
+      *://* | mailto:*) rundll32.exe url.dll,FileProtocolHandler "$target" ;;
+      *)
+        if [ -n "$WSL_DISTRO_NAME" ]; then target=$(wslpath -w "$target"); else target=$(cygpath -w "$target"); fi
+        explorer.exe "$target" || true # explorer reports an error even when it worked
+        ;;
+      esac
+    elif command -v xdg-open >/dev/null; then
+      (xdg-open "$target" >/dev/null 2>&1 &) # keep the terminal free
+    else
+      echo "open: xdg-open not found (install xdg-utils)" >&2
+      return 1
+    fi
+  }
+fi
+
 # Edit a config file or folder. If chezmoi manages it, edit the copy in the
 # dotfiles repo and apply it afterwards; otherwise edit it directly.
 edit_config() {
@@ -208,6 +243,34 @@ esac
 
 # zoxide: "z name" jumps to a folder you visit often, "zi" picks with fzf
 command -v zoxide >/dev/null && eval "$(zoxide init bash)"
+
+# Find files with a preview: text through bat, images in Ghostty, kitty and others
+# if kitten or chafa is installed (the script comes from fzf)
+ff() {
+  fzf --preview "bash '$HOME/.config/fzf/fzf-preview.sh' {}" "$@"
+}
+
+# Find a file and open it in the editor
+eff() {
+  local file
+  file=$(ff) && [ -n "$file" ] && $EDITOR "$file" "$@"
+}
+
+# Find a file, newest first, and send it with scp
+sff() {
+  if [ $# -eq 0 ]; then
+    echo "Usage: sff <destination> (e.g. sff host:/tmp/)"
+    return 1
+  fi
+  local file
+  file=$(
+    if find --version >/dev/null 2>&1; then
+      find . -type f -printf '%T@\t%p\n'
+    else # macOS
+      find . -type f -exec stat -f '%m%t%N' {} +
+    fi | sort -rn | cut -f2- | ff
+  ) && [ -n "$file" ] && scp "$file" "$1"
+}
 
 # Aliases (the fish abbreviations)
 alias py='python3'
