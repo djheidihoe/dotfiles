@@ -5,3 +5,4 @@ README.md
 .config/fish/fish_variables
 .config/fish/config.fish.ignored
 .config/http-status.md
+.config/nvim/lazy-lock.json
