@@ -106,8 +106,6 @@ ipscat() {
 # ─── Part 2: interactive only ────────────────────────────────────────────────
 [[ $- == *i* ]] || return
 
-set -o vi
-
 # History
 HISTSIZE=50000
 HISTFILESIZE=100000
