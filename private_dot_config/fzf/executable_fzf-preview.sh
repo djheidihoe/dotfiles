@@ -15,6 +15,12 @@ fi
 
 file=${1/#\~\//$HOME/}
 
+# Added to fzf's original: remove the previous picture. chafa doesn't do it, so
+# pictures would pile up in terminals with kitty graphics.
+if [[ $KITTY_WINDOW_ID || $GHOSTTY_RESOURCES_DIR || $TERM_PROGRAM == WezTerm ]]; then
+  printf '\e_Ga=d,d=A\e\\'
+fi
+
 center=0
 if [[ ! -r $file ]]; then
   if [[ $file =~ ^(.+):([0-9]+)\ *$ ]] && [[ -r ${BASH_REMATCH[1]} ]]; then

@@ -257,7 +257,14 @@ command -v zoxide >/dev/null && eval "$(zoxide init bash)"
 # Find files with a preview: text through bat, images in Ghostty, kitty and others
 # if kitten or chafa is installed (the script comes from fzf)
 ff() {
+  local result
   fzf --preview "bash '$HOME/.config/fzf/fzf-preview.sh' {}" "$@"
+  result=$?
+  # Remove the last picture from the screen (kitty graphics)
+  if [[ $KITTY_WINDOW_ID || $GHOSTTY_RESOURCES_DIR || $TERM_PROGRAM == WezTerm ]]; then
+    printf '\e_Ga=d,d=A\e\\' >/dev/tty
+  fi
+  return $result
 }
 
 # Find a file and open it in the editor
