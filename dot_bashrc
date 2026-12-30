@@ -264,7 +264,9 @@ ytll() {
 getmd() {
   echo "Converting clipboard content to Markdown..."
   echo "pandoc -f html -t markdown -o output.md \$(pbpaste)"
-  pandoc -f html -t markdown -o output.md "$(pbpaste)"
+  local out="${1:-output.md}"
+  [ -e "$out" ] && { echo "getmd: $out already exists" >&2; return 1; }
+  pandoc -f html -t markdown -o "$out" "$(pbpaste)" && echo "Saved $out"
 }
 
 # Transcribe the YouTube link on the clipboard into a file
@@ -275,6 +277,15 @@ ytsf() {
   echo "$name"
   echo "$link"
   mash ai youtube-transcribe "$link" | tee "$name"
+}
+
+
+# Commit and push all dotfile changes: dotpush "message"
+chepush() {
+  [ -n "$1" ] || { echo 'Usage: chepush "message"' >&2; return 1; }
+  chezmoi git -- add -A &&
+    chezmoi git -- commit -m "$1" &&
+    chezmoi git -- push
 }
 
 # Aliases (the fish abbreviations)
@@ -291,17 +302,14 @@ else
   alias llt='ls -altr'
   alias ltree='find . -maxdepth 2 -not -path "*/.*"'
 fi
-alias gs='git status'
 alias gd='git diff'
 alias glg='git log --oneline --decorate --graph --parents --all'
 alias glo='git log --oneline '
-alias nvf='nvim "$(fzf)"'
 alias nv='nvim'
 alias nvk='NVIM_APPNAME=nvim-kickstart nvim'
 alias nvl='NVIM_APPNAME=nvim-lazy nvim'
-alias nva='nvim'
 alias nvq='NVIM_APPNAME=nvim-quarto nvim'
-alias ebc='edit_config ~/.bashrc'
+alias ebc='edit_config ~/.bashrc && exec bash'
 alias efc='edit_config ~/.config/fish/config.fish'
 alias enc='edit_config ~/.config/nvim'
 alias privO='cd "$privobs"'
@@ -309,9 +317,6 @@ alias privB='cd "$privbew"'
 alias workO='cd "$workobs"'
 alias workN='cd "$workdir"'
 alias nvwork='cd "$workobs" && nvim .'
-alias lg='lazygit'
-alias ld='lazydocker'
-alias ssdmount='sudo diskutil mount -mountpoint /Volumes/ext-hub/ /dev/disk5s1'
 alias cdf='cd "$(find * -type d | fzf)"'
 alias df='df -h'
 alias ds='du -hs'
@@ -324,7 +329,5 @@ alias ..='cd ..'
 alias ...='cd ../..'
 alias ....='cd ../../..'
 alias numFiles='ls -1 | wc -l'
-alias tt='taskwarrior-tui'
-alias ts='task sync'
 alias hacker='docker run --rm -it bcbcarl/hollywood'
 alias cmm='chezmoi'
