@@ -15,6 +15,12 @@ vim.opt.softtabstop = 4
 vim.opt.shiftwidth = 4
 vim.opt.wrap = true
 
+-- Load ~/.bashrc (non-interactive part) for :! and :.! filters, when the shell is bash
+local bashrc = vim.fs.normalize '~/.bashrc'
+if vim.o.shell:match 'bash' and vim.uv.fs_stat(bashrc) then
+  vim.env.BASH_ENV = bashrc
+end
+
 -- Save undo history
 vim.opt.swapfile = false
 vim.opt.backup = false
