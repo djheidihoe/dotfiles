@@ -127,6 +127,16 @@ edit_config() {
 # mkdir if missing, then cd into it
 mkcd() { mkdir -p "$1" && cd "$1"; }
 
+# "compress folder" makes folder.tar.gz, "decompress folder.tar.gz" unpacks it here
+compress() {
+  [ -e "$1" ] || { echo "Usage: compress <file or folder>" >&2; return 1; }
+  tar -czf "${1%/}.tar.gz" "${1%/}"
+}
+decompress() {
+  [ -f "$1" ] || { echo "Usage: decompress <file.tar.gz>" >&2; return 1; }
+  tar -xzf "$1"
+}
+
 # Download the URL on the clipboard with yt-dlp
 ytll() {
   local link
