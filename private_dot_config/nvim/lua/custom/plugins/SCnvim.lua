@@ -19,6 +19,10 @@ local function SCNserverboot()
 end
 
 local function delay_call()
+  -- Nothing to start if SuperCollider isn't installed
+  if vim.fn.executable 'sclang' == 0 then
+    return
+  end
   vim.defer_fn(function()
     print 'called SCNvim Autostart'
     SCNvim_autostart()
