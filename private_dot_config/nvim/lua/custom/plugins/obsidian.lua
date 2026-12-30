@@ -1,5 +1,15 @@
+-- Only use the vaults that are set and exist on this machine
+local workspaces = {}
+for _, vault in ipairs { { 'personal', 'privobs' }, { 'work', 'workobs' } } do
+  local name, path = vault[1], vim.env[vault[2]] or ''
+  if path ~= '' and vim.fn.isdirectory(vim.fn.expand(path)) == 1 then
+    table.insert(workspaces, { name = name, path = path })
+  end
+end
+
 return {
   'epwalsh/obsidian.nvim',
+  cond = #workspaces > 0,
   version = '*',
   lazy = true,
   ft = '*',
@@ -9,16 +19,7 @@ return {
   config = function()
     ---@diagnostic disable-next-line: missing-fields
     require('obsidian').setup {
-      workspaces = {
-        {
-          name = 'personal',
-          path = os.getenv 'privobs',
-        },
-        {
-          name = 'work',
-          path = os.getenv 'workobs',
-        },
-      },
+      workspaces = workspaces,
       daily_notes = {
         -- Optional, if you keep daily notes in a separate directory.
         folder = 'daily',

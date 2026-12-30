@@ -1,3 +1,9 @@
+-- Plugins still call vim.F.if_nil, which newer Neovim renamed to vim.nonnil.
+-- Same function, so point the old name at it to avoid the deprecation message.
+if vim.nonnil then
+  vim.F.if_nil = vim.nonnil
+end
+
 vim.g.mapleader = ' '
 vim.g.maplocalleader = ' '
 vim.keymap.set('n', '<leader>pv', vim.cmd.Ex)
