@@ -235,10 +235,21 @@ else
   PS1='\[\e[32m\]\w\[\e[0m\] '
 fi
 # Starship replaces the prompt above if it is installed and runs
-if command -v starship >/dev/null && starship_init=$(starship init bash 2>/dev/null); then
+# (skipped when .bashrc is loaded again, or its prompt hook would pile up)
+if [[ ${PROMPT_COMMAND[*]} != *starship_precmd* ]] && command -v starship >/dev/null && starship_init=$(starship init bash 2>/dev/null); then
   eval "$starship_init"
 fi
 unset starship_init
+
+# Run a function before every prompt, added only once. Usage: add_prompt_hook NAME
+add_prompt_hook() {
+  [[ ${PROMPT_COMMAND[*]} == *"$1"* ]] && return
+  if [[ $(declare -p PROMPT_COMMAND 2>/dev/null) == "declare -a"* ]]; then
+    PROMPT_COMMAND+=("$1")
+  else
+    PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND$'\n'}$1"
+  fi
+}
 
 # Share history between open terminals: save and load it at every prompt
 history_sync() {
@@ -246,13 +257,37 @@ history_sync() {
   history -a
   history -n; return $last
 }
-case "${PROMPT_COMMAND[*]}" in
-*history_sync*) ;;
-*) PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND$'\n'}history_sync" ;;
-esac
+add_prompt_hook history_sync
 
 # zoxide: "z name" jumps to a folder you visit often, "zi" picks with fzf
-command -v zoxide >/dev/null && eval "$(zoxide init bash)"
+[[ ${PROMPT_COMMAND[*]} != *__zoxide_hook* ]] && command -v zoxide >/dev/null && eval "$(zoxide init bash)"
+
+# mise: tool versions and environment variables per project folder
+if command -v mise >/dev/null && mise_init=$(mise activate bash 2>/dev/null); then
+  eval "$mise_init"
+fi
+unset mise_init
+
+# Omarchy only: tab completion for the omarchy command, and its account
+# switcher for claude, codex and grok stays first in PATH, also after mise
+if [ -r "$OMARCHY_PATH/default/bash/completions" ]; then
+  . "$OMARCHY_PATH/default/bash/completions"
+fi
+if [ -d "$HOME/.local/state/omarchy/agent-accounts/bin" ]; then
+  omarchy_accounts_first() {
+    local last=$? dir="$HOME/.local/state/omarchy/agent-accounts/bin" rest
+    if [[ $PATH != "$dir":* ]]; then
+      rest=":$PATH:"
+      rest=${rest//":$dir:"/:}
+      rest=${rest#:}
+      PATH="$dir:${rest%:}"
+    fi
+    return $last
+  }
+  omarchy_accounts_first
+  add_prompt_hook omarchy_accounts_first
+  [[ " ${chpwd_functions[*]} " == *" omarchy_accounts_first "* ]] || chpwd_functions+=(omarchy_accounts_first)
+fi
 
 # Find files with a preview: text through bat, images in Ghostty, kitty and others
 # if kitten or chafa is installed (the script comes from fzf)
