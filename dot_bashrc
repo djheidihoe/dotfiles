@@ -10,14 +10,10 @@
 path_add() {
   [ -d "$1" ] || return 0
   case ":$PATH:" in
-    *":$1:"*) ;;
-    *) if [ "$2" = front ]; then PATH="$1:$PATH"; else PATH="$PATH:$1"; fi ;;
+  *":$1:"*) ;;
+  *) if [ "$2" = front ]; then PATH="$1:$PATH"; else PATH="$PATH:$1"; fi ;;
   esac
 }
-
-export EDITOR='nvim'
-export VISUAL='nvim'
-export MANPAGER="sh -c 'col -bx | bat -l man -p'"
 
 # Homebrew automatic cleanup
 export HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS=1
@@ -39,13 +35,34 @@ path_add "$HOME/.pdtm/go/bin" front
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 export PATH
 
+# Omarchy's own environment, only on Omarchy machines
+[ -r "${OMARCHY_PATH:-/usr/share/omarchy}/default/bash/envs" ] &&
+  . "${OMARCHY_PATH:-/usr/share/omarchy}/default/bash/envs"
+
+export BAT_THEME=ansi
+if command -v bat >/dev/null; then
+  export MANROFFOPT="-c"
+  export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+fi
+
+# Best editor that is installed (after PATH is complete)
+for EDITOR in nvim vim vi nano; do
+  command -v "$EDITOR" >/dev/null && break
+done
+export EDITOR VISUAL="$EDITOR" SUDO_EDITOR="$EDITOR"
+
+# Windows: make nvim read ~/.config/nvim like everywhere else, not AppData
+case "$OSTYPE" in
+msys* | cygwin*) export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}" ;;
+esac
+
 # Local, untracked settings (secrets, work/obsidian paths). Same file fish uses.
 [ -f "$HOME/.config/fish/config.fish.ignored" ] && . "$HOME/.config/fish/config.fish.ignored"
 
 # Print the clipboard on every OS. macOS has a real pbpaste, so keep that one.
 if ! command -v pbpaste >/dev/null; then
   pbpaste() {
-    if [ -r /dev/clipboard ]; then                              # Windows: Git Bash, Cygwin
+    if [ -r /dev/clipboard ]; then # Windows: Git Bash, Cygwin
       tr -d '\r' </dev/clipboard
     elif [ -n "$WAYLAND_DISPLAY" ] && command -v wl-paste >/dev/null; then
       wl-paste --no-newline
@@ -53,7 +70,7 @@ if ! command -v pbpaste >/dev/null; then
       xclip -selection clipboard -o
     elif [ -n "$DISPLAY" ] && command -v xsel >/dev/null; then
       xsel --clipboard --output
-    elif command -v powershell.exe >/dev/null; then             # WSL
+    elif command -v powershell.exe >/dev/null; then # WSL
       powershell.exe -NoProfile -Command Get-Clipboard | tr -d '\r'
     else
       echo "pbpaste: no clipboard tool found (install wl-clipboard, xclip or xsel)" >&2
@@ -62,14 +79,34 @@ if ! command -v pbpaste >/dev/null; then
   }
 fi
 
+# Edit a config file or folder. If chezmoi manages it, edit the copy in the
+# dotfiles repo and apply it afterwards; otherwise edit it directly.
+edit_config() {
+  if command -v chezmoi >/dev/null && chezmoi source-path "$1" >/dev/null 2>&1; then
+    chezmoi edit --apply "$1"
+  else
+    $EDITOR "$1" # unquoted, so "code --wait" works too
+  fi
+}
+
 # mkdir if missing, then cd into it
 mkcd() { mkdir -p "$1" && cd "$1"; }
 
 # Download the URL on the clipboard with yt-dlp
-ytll() { local link; link=$(pbpaste); echo "$link"; yt-dlp "$link"; }
+ytll() {
+  local link
+  link=$(pbpaste)
+  echo "$link"
+  yt-dlp "$link"
+}
 
 # Fetch the clipboard URL as Markdown via r.jina.ai
-getmd() { local link; link=$(pbpaste); echo "$link"; wget "https://r.jina.ai/$link"; }
+getmd() {
+  local link
+  link=$(pbpaste)
+  echo "$link"
+  wget "https://r.jina.ai/$link"
+}
 
 getmd2() {
   echo "Converting clipboard content to Markdown..."
@@ -77,7 +114,11 @@ getmd2() {
   pandoc -f html -t markdown -o output.md "$(pbpaste)"
 }
 
-cpecho() { local name; read -rp "Enter filename for transscript: " name; echo "$name"; }
+cpecho() {
+  local name
+  read -rp "Enter filename for transscript: " name
+  echo "$name"
+}
 
 # Transcribe the YouTube link on the clipboard into a file
 ytsf() {
@@ -91,13 +132,16 @@ ytsf() {
 
 # HTTP status lookup from the copy in this repo
 ipcurl() {
-  curl -s https://raw.githubusercontent.com/djheidihoe/dotfiles/refs/heads/main/private_dot_config/http-status.md \
-    | grep -iE -- "${*:-.}"
+  curl -s https://raw.githubusercontent.com/djheidihoe/dotfiles/refs/heads/main/private_dot_config/http-status.md |
+    grep -iE -- "${*:-.}"
 }
 
 # HTTP status lookup from Python's table. "ipscat 4xx", "ipscat teapot"
 ipscat() {
-  local py; py=$(command -v python3 || command -v python || command -v py) || { echo "no python found" >&2; return 1; }
+  local py
+  py=$(command -v python3 || command -v python || command -v py) || {
+    echo "no python found" >&2; return 1
+  }
   local q="${*:-^}"
   [[ $q =~ ^[0-9xX]{1,3}$ ]] && q="^${q//[xX]/[0-9]}"
   "$py" -c "from http import HTTPStatus as H; [print(s.value, s.phrase, '-', s.description) for s in H]" | grep -iE -- "$q"
@@ -113,13 +157,25 @@ HISTCONTROL=ignoreboth:erasedups
 shopt -s histappend checkwinsize
 
 # Like fish: enter a folder by typing its name, ** searches subfolders
-shopt -s autocd globstar 2>/dev/null  # not in the old bash 3.2 of macOS
+shopt -s autocd globstar 2>/dev/null # not in the old bash 3.2 of macOS
 
-# Completion, fzf, Ghostty
-[ -r /opt/homebrew/etc/profile.d/bash_completion.sh ] && . /opt/homebrew/etc/profile.d/bash_completion.sh
+# Look commands up in PATH every time, so version switches (mise) are noticed
+set +h
+
+# Tab completion, unless the system already loaded it: macOS, then Linux
+if [ -z "${BASH_COMPLETION_VERSINFO-}" ]; then
+  for f in /opt/homebrew/etc/profile.d/bash_completion.sh \
+    /usr/local/etc/profile.d/bash_completion.sh \
+    /usr/share/bash-completion/bash_completion; do
+    [ -r "$f" ] && . "$f" && break
+  done
+  unset f
+fi
+
+# fzf, Ghostty
 command -v fzf >/dev/null && eval "$(fzf --bash)"
-[ -n "$GHOSTTY_RESOURCES_DIR" ] && [ -r "$GHOSTTY_RESOURCES_DIR/shell-integration/bash/ghostty.bash" ] \
-  && builtin source "$GHOSTTY_RESOURCES_DIR/shell-integration/bash/ghostty.bash"
+[ -n "$GHOSTTY_RESOURCES_DIR" ] && [ -r "$GHOSTTY_RESOURCES_DIR/shell-integration/bash/ghostty.bash" ] &&
+  builtin source "$GHOSTTY_RESOURCES_DIR/shell-integration/bash/ghostty.bash"
 
 # Prompt: green cwd + git status, like the fish prompt
 [ -r /opt/homebrew/etc/bash_completion.d/git-prompt.sh ] && . /opt/homebrew/etc/bash_completion.d/git-prompt.sh
@@ -140,10 +196,14 @@ fi
 unset starship_init
 
 # Share history between open terminals: save and load it at every prompt
-history_sync() { local last=$?; history -a; history -n; return $last; }
+history_sync() {
+  local last=$?
+  history -a
+  history -n; return $last
+}
 case "${PROMPT_COMMAND[*]}" in
-  *history_sync*) ;;
-  *) PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND$'\n'}history_sync" ;;
+*history_sync*) ;;
+*) PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND$'\n'}history_sync" ;;
 esac
 
 # zoxide: "z name" jumps to a folder you visit often, "zi" picks with fzf
@@ -171,9 +231,9 @@ alias nvk='NVIM_APPNAME=nvim-kickstart nvim'
 alias nvl='NVIM_APPNAME=nvim-lazy nvim'
 alias nva='nvim'
 alias nvq='NVIM_APPNAME=nvim-quarto nvim'
-alias ebc='$EDITOR ~/.bashrc'
-alias efc='$EDITOR ~/.config/fish/config.fish'
-alias enc='$EDITOR ~/.config/nvim/'
+alias ebc='edit_config ~/.bashrc'
+alias efc='edit_config ~/.config/fish/config.fish'
+alias enc='edit_config ~/.config/nvim'
 alias privO='cd "$privobs"'
 alias privB='cd "$privbew"'
 alias workO='cd "$workobs"'
@@ -198,9 +258,3 @@ alias tt='taskwarrior-tui'
 alias ts='task sync'
 alias hacker='docker run --rm -it bcbcarl/hollywood'
 alias cmm='chezmoi'
-alias bss='browser-sync start --server --files "*.js, *.html, *.css"'
-
-# Advent of Code, https://github.com/hyper-neutrino/advent-of-code
-alias aos='python3 code.py < input.txt'
-alias aot='echo -ne; python3 code.py < test.txt; echo -ne'
-alias aoc='echo -ne; python3 code.py < test.txt; echo -ne; python3 code.py < input.txt'
