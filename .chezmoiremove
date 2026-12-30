@@ -1,0 +1,2 @@
+.config/nvim/lua/custom/plugins/chatGPT.lua
+.config/nvim/lua/custom/plugins/spelling.vim

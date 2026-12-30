@@ -3,13 +3,6 @@
 " tpope https://github.com/tpope/vim-abolish
 " TJ https://github.com/tjdevries/config_manager/blob/master/xdg_config/nvim/after/plugin/spelling.vim
 
-
-try
-  silent! call plug#load('vim-abolish')
-catch
-  finish
-endtry
-
 let g:abolish_save_file = expand('<sfile>')
 
 if !exists(':Abolish')
