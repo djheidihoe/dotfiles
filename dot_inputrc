@@ -7,6 +7,12 @@ set show-all-if-ambiguous on
 set menu-complete-display-prefix on
 set colored-stats on
 set colored-completion-prefix on
+# Mark folders with / and programs with * in the list
+set visible-stats on
+# Hidden files only after typing the dot, like fish
+set match-hidden-files off
+# Completing inside a word doesn't repeat what is already after the cursor
+set skip-completed-text on
 
 # Press Tab again for the next match, Shift-Tab for the previous one
 "\t": menu-complete
