@@ -1,0 +1,32 @@
+# ~/.inputrc: line editing for bash and other readline programs
+$include /etc/inputrc
+
+# Tab: ignore case, show coloured matches, then cycle through them
+set completion-ignore-case on
+set show-all-if-ambiguous on
+set menu-complete-display-prefix on
+set colored-stats on
+set colored-completion-prefix on
+
+$if Bash
+  # Cursor shows the vi mode: bar = insert, block = command
+  set show-mode-in-prompt on
+  set vi-ins-mode-string "\1\e[6 q\2"
+  set vi-cmd-mode-string "\1\e[2 q\2"
+  set emacs-mode-string ""
+
+  # .bashrc turns on vi mode, so bind the keys in both vi keymaps
+  set keymap vi-command
+  "\e[A": history-search-backward
+  "\eOA": history-search-backward
+  "\e[B": history-search-forward
+  "\eOB": history-search-forward
+
+  set keymap vi-insert
+  "\e[A": history-search-backward
+  "\eOA": history-search-backward
+  "\e[B": history-search-forward
+  "\eOB": history-search-forward
+  "\t": menu-complete
+  "\e[Z": menu-complete-backward
+$endif

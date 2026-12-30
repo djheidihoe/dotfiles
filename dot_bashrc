@@ -42,6 +42,26 @@ export PATH
 # Local, untracked settings (secrets, work/obsidian paths). Same file fish uses.
 [ -f "$HOME/.config/fish/config.fish.ignored" ] && . "$HOME/.config/fish/config.fish.ignored"
 
+# Print the clipboard on every OS. macOS has a real pbpaste, so keep that one.
+if ! command -v pbpaste >/dev/null; then
+  pbpaste() {
+    if [ -r /dev/clipboard ]; then                              # Windows: Git Bash, Cygwin
+      tr -d '\r' </dev/clipboard
+    elif [ -n "$WAYLAND_DISPLAY" ] && command -v wl-paste >/dev/null; then
+      wl-paste --no-newline
+    elif [ -n "$DISPLAY" ] && command -v xclip >/dev/null; then
+      xclip -selection clipboard -o
+    elif [ -n "$DISPLAY" ] && command -v xsel >/dev/null; then
+      xsel --clipboard --output
+    elif command -v powershell.exe >/dev/null; then             # WSL
+      powershell.exe -NoProfile -Command Get-Clipboard | tr -d '\r'
+    else
+      echo "pbpaste: no clipboard tool found (install wl-clipboard, xclip or xsel)" >&2
+      return 1
+    fi
+  }
+fi
+
 # mkdir if missing, then cd into it
 mkcd() { mkdir -p "$1" && cd "$1"; }
 
@@ -94,6 +114,9 @@ HISTFILESIZE=100000
 HISTCONTROL=ignoreboth:erasedups
 shopt -s histappend checkwinsize
 
+# Like fish: enter a folder by typing its name, ** searches subfolders
+shopt -s autocd globstar 2>/dev/null  # not in the old bash 3.2 of macOS
+
 # Completion, fzf, Ghostty
 [ -r /opt/homebrew/etc/profile.d/bash_completion.sh ] && . /opt/homebrew/etc/profile.d/bash_completion.sh
 command -v fzf >/dev/null && eval "$(fzf --bash)"
@@ -118,9 +141,18 @@ if command -v starship >/dev/null && starship_init=$(starship init bash 2>/dev/n
 fi
 unset starship_init
 
+# Share history between open terminals: save and load it at every prompt
+history_sync() { local last=$?; history -a; history -n; return $last; }
+case "${PROMPT_COMMAND[*]}" in
+  *history_sync*) ;;
+  *) PROMPT_COMMAND="${PROMPT_COMMAND:+$PROMPT_COMMAND$'\n'}history_sync" ;;
+esac
+
+# zoxide: "z name" jumps to a folder you visit often, "zi" picks with fzf
+command -v zoxide >/dev/null && eval "$(zoxide init bash)"
+
 # Aliases (the fish abbreviations)
-alias python='python3.12'
-alias py='python3.12'
+alias py='python3'
 alias dtoday="find . -ctime -1 -type d -not -path '*alte*' | sort"
 alias ftoday="find . -ctime -1 -type f -not -path '*alte*' | sort"
 if command -v lsd >/dev/null; then
