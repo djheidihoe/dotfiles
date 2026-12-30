@@ -195,7 +195,7 @@ function fc
 end
 
 function ipcurl
-    curl -s https://raw.githubusercontent.com/djheidihoe/dotfiles/refs/heads/dotfiles2024/private_dot_config/http-status.md | grep -iE -- (string join ' ' $argv; or echo .)
+    curl -s https://raw.githubusercontent.com/djheidihoe/dotfiles/refs/heads/main/private_dot_config/http-status.md | grep -iE -- (string join ' ' $argv; or echo .)
 end
 
 function ipscat

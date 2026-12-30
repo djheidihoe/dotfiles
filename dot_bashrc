@@ -71,7 +71,7 @@ ytsf() {
 
 # HTTP status lookup from the copy in this repo
 ipcurl() {
-  curl -s https://raw.githubusercontent.com/djheidihoe/dotfiles/refs/heads/dotfiles2024/private_dot_config/http-status.md \
+  curl -s https://raw.githubusercontent.com/djheidihoe/dotfiles/refs/heads/main/private_dot_config/http-status.md \
     | grep -iE -- "${*:-.}"
 }
 
