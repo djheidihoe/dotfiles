@@ -34,7 +34,7 @@ skips or replaces what's missing.
 | **Only if you use them** | | |
 | git-lfs | git repos with large files | those repos fail to check out |
 | lazygit, lazydocker | `lg`, `ld` | |
-| yt-dlp, wget, pandoc | `ytll`, `getmd`, `getmd2` | |
+| yt-dlp, pandoc | `ytll`, `getmd` | |
 
 The icons in lsd, starship and nvim need a [Nerd Font](https://www.nerdfonts.com/) in the terminal.
 
