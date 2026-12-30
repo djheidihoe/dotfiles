@@ -1,0 +1,7 @@
+README.md
+**/.DS_Store
+**/*~
+**/*.un~
+.config/fish/fish_variables
+.config/fish/config.fish.ignored
+.config/http-status.md

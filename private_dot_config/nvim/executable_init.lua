@@ -15,6 +15,12 @@ vim.opt.softtabstop = 4
 vim.opt.shiftwidth = 4
 vim.opt.wrap = true
 
+-- Load ~/.bashrc (non-interactive part) for :! and :.! filters, when the shell is bash
+local bashrc = vim.fs.normalize '~/.bashrc'
+if vim.o.shell:match 'bash' and vim.uv.fs_stat(bashrc) then
+  vim.env.BASH_ENV = bashrc
+end
+
 -- Save undo history
 vim.opt.swapfile = false
 vim.opt.backup = false
@@ -82,6 +88,7 @@ vim.api.nvim_set_keymap('n', '<leader>chb', ':let @c = printf("%b", "0x" .. expa
 vim.api.nvim_set_keymap('n', '<leader>cbd', ':let @c = printf("%d", "0b" .. expand("<cword>")) | echo @c <CR>', { noremap = true, silent = true })
 vim.api.nvim_set_keymap('n', '<leader>cbh', ':let @c = printf("%x", "0b" .. expand("<cword>")) | echo @c <CR>', { noremap = true, silent = true })
 
+vim.api.nvim_set_keymap('n', '<leader>ga', ':ascii<CR>', { noremap = true, silent = true })
 vim.keymap.set('v', '<C-a>', '<C-a>gv')
 vim.keymap.set('v', '<', '<gv')
 vim.keymap.set('v', '>', '>gv')
@@ -99,7 +106,7 @@ vim.keymap.set({ 'n', 'v' }, '<leader>y', [["+y]])
 vim.keymap.set('n', '<leader>Y', [["+Y]])
 vim.keymap.set({ 'n', 'v' }, '<leader>d', [["_d]])
 
-vim.keymap.set('n', 'Q', '<nop>')
+-- vim.keymap.set('n', 'Q', '<nop>')
 -- vim.keymap.set("n", "<C-f>", "<cmd>silent !tmux neww tmux-sessionizer<CR>")
 vim.keymap.set('n', '<leader>f', vim.lsp.buf.format)
 
@@ -236,15 +243,6 @@ require('lazy').setup({
     event = 'VeryLazy', -- Sets the loading event to 'VeryLazy'
     config = function() -- This is the function that runs, AFTER loading
       require('which-key').setup()
-
-      -- Document existing key chains
-      require('which-key').register {
-        ['<leader>c'] = { name = '[C]ode', _ = 'which_key_ignore' },
-        ['<leader>d'] = { name = '[D]ocument', _ = 'which_key_ignore' },
-        ['<leader>r'] = { name = '[R]ename', _ = 'which_key_ignore' },
-        ['<leader>s'] = { name = '[S]earch', _ = 'which_key_ignore' },
-        ['<leader>w'] = { name = '[W]orkspace', _ = 'which_key_ignore' },
-      }
     end,
   },
 
@@ -522,7 +520,7 @@ require('lazy').setup({
         --    https://github.com/pmizio/typescript-tools.nvim
         --
         -- But for many setups, the LSP (`tsserver`) will work just fine
-        tsserver = {},
+        -- tsserver = {},
         --
 
         lua_ls = {
@@ -597,6 +595,7 @@ require('lazy').setup({
         lua = { 'stylua' },
         -- Conform can also run multiple formatters sequentially
         python = { 'isort', 'black' },
+        php = {},
         --
         -- You can use a sub-list to tell conform to run *until* a formatter
         -- is found.
@@ -785,6 +784,7 @@ require('lazy').setup({
 vim.cmd [[
   autocmd VimEnter * highlight Normal guibg=#1e1e1e
   autocmd VimEnter * highlight NormalNC guibg=#2e2e2e
+
 
 "   if has("autocmd")
 "   au BufReadPost * if line("'\"") > 0 && line("'\"") <= line("$")

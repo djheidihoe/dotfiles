@@ -1,0 +1,166 @@
+# ~/.bashrc
+#
+# Part 1 runs for every bash, including the non-interactive ones nvim starts
+# for :! and :.! (nvim sets BASH_ENV to this file). Keep it quiet: no output.
+# Part 2 runs only in interactive shells.
+
+# ─── Part 1: environment, PATH, functions ────────────────────────────────────
+
+# Add a directory to PATH once. Usage: path_add DIR [front]
+path_add() {
+  [ -d "$1" ] || return 0
+  case ":$PATH:" in
+    *":$1:"*) ;;
+    *) if [ "$2" = front ]; then PATH="$1:$PATH"; else PATH="$PATH:$1"; fi ;;
+  esac
+}
+
+export EDITOR='nvim'
+export VISUAL='nvim'
+export MANPAGER="sh -c 'col -bx | bat -l man -p'"
+
+# Homebrew automatic cleanup
+export HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS=1
+export HOMEBREW_CLEANUP_MAX_AGE_DAYS=7
+
+export ANDROID_HOME="$HOME/git/android_sdk"
+export ZED_VAR="$HOME/git/ad"
+export MODULAR_HOME="$HOME/.modular"
+
+path_add "$HOME/.docker/bin"
+path_add "$HOME/Nextcloud/Files/terminal"
+path_add "$ANDROID_HOME/emulator" front
+path_add "$ANDROID_HOME/platform-tools" front
+path_add "$ANDROID_HOME/cmdline-tools/latest/bin" front
+path_add /opt/homebrew/opt/bison/bin front
+path_add /Library/Frameworks/Python.framework/Versions/3.12/bin front
+path_add "$MODULAR_HOME/pkg/packages.modular.com_mojo/bin" front
+path_add "$HOME/.pdtm/go/bin" front
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+export PATH
+
+# Local, untracked settings (secrets, work/obsidian paths). Same file fish uses.
+[ -f "$HOME/.config/fish/config.fish.ignored" ] && . "$HOME/.config/fish/config.fish.ignored"
+
+# mkdir if missing, then cd into it
+mkcd() { mkdir -p "$1" && cd "$1"; }
+
+# Download the URL on the clipboard with yt-dlp
+ytll() { local link; link=$(pbpaste); echo "$link"; yt-dlp "$link"; }
+
+# Fetch the clipboard URL as Markdown via r.jina.ai
+getmd() { local link; link=$(pbpaste); echo "$link"; wget "https://r.jina.ai/$link"; }
+
+getmd2() {
+  echo "Converting clipboard content to Markdown..."
+  echo "pandoc -f html -t markdown -o output.md \$(pbpaste)"
+  pandoc -f html -t markdown -o output.md "$(pbpaste)"
+}
+
+cpecho() { local name; read -rp "Enter filename for transscript: " name; echo "$name"; }
+
+# Transcribe the YouTube link on the clipboard into a file
+ytsf() {
+  local name link
+  read -rp "Enter filename for transscript: " name
+  link=$(pbpaste)
+  echo "$name"
+  echo "$link"
+  mash ai youtube-transcribe "$link" | tee "$name"
+}
+
+# HTTP status lookup from the copy in this repo
+ipcurl() {
+  curl -s https://raw.githubusercontent.com/djheidihoe/dotfiles/refs/heads/dotfiles2024/private_dot_config/http-status.md \
+    | grep -iE -- "${*:-.}"
+}
+
+# HTTP status lookup from Python's table. "ipscat 4xx", "ipscat teapot"
+ipscat() {
+  local py; py=$(command -v python3 || command -v python || command -v py) || { echo "no python found" >&2; return 1; }
+  local q="${*:-^}"
+  [[ $q =~ ^[0-9xX]{1,3}$ ]] && q="^${q//[xX]/[0-9]}"
+  "$py" -c "from http import HTTPStatus as H; [print(s.value, s.phrase, '-', s.description) for s in H]" | grep -iE -- "$q"
+}
+
+# ─── Part 2: interactive only ────────────────────────────────────────────────
+[[ $- == *i* ]] || return
+
+set -o vi
+
+# History
+HISTSIZE=50000
+HISTFILESIZE=100000
+HISTCONTROL=ignoreboth:erasedups
+shopt -s histappend checkwinsize
+
+# Completion, fzf, Ghostty
+[ -r /opt/homebrew/etc/profile.d/bash_completion.sh ] && . /opt/homebrew/etc/profile.d/bash_completion.sh
+command -v fzf >/dev/null && eval "$(fzf --bash)"
+[ -n "$GHOSTTY_RESOURCES_DIR" ] && [ -r "$GHOSTTY_RESOURCES_DIR/shell-integration/bash/ghostty.bash" ] \
+  && builtin source "$GHOSTTY_RESOURCES_DIR/shell-integration/bash/ghostty.bash"
+
+# Prompt: green cwd + git status, like the fish prompt
+[ -r /opt/homebrew/etc/bash_completion.d/git-prompt.sh ] && . /opt/homebrew/etc/bash_completion.d/git-prompt.sh
+GIT_PS1_SHOWDIRTYSTATE=1
+GIT_PS1_SHOWSTASHSTATE=1
+GIT_PS1_SHOWUNTRACKEDFILES=1
+GIT_PS1_SHOWUPSTREAM=auto
+PROMPT_DIRTRIM=3
+if declare -F __git_ps1 >/dev/null; then
+  PS1='\[\e[32m\]\w\[\e[0m\]\[\e[33m\]$(__git_ps1 " (%s)")\[\e[0m\] '
+else
+  PS1='\[\e[32m\]\w\[\e[0m\] '
+fi
+
+# Aliases (the fish abbreviations)
+alias python='python3.12'
+alias py='python3.12'
+alias dtoday="find . -ctime -1 -type d -not -path '*alte*' | sort"
+alias ftoday="find . -ctime -1 -type f -not -path '*alte*' | sort"
+alias ls='lsd'
+alias ll='lsd -al'
+alias llt='lsd -al -tr'
+alias gs='git status'
+alias gd='git diff'
+alias glg='git log --oneline --decorate --graph --parents --all'
+alias glo='git log --oneline '
+alias nvf='nvim "$(fzf)"'
+alias nv='nvim'
+alias nvk='NVIM_APPNAME=nvim-kickstart nvim'
+alias nvl='NVIM_APPNAME=nvim-lazy nvim'
+alias nva='nvim'
+alias nvq='NVIM_APPNAME=nvim-quarto nvim'
+alias ebc='$EDITOR ~/.bashrc'
+alias efc='$EDITOR ~/.config/fish/config.fish'
+alias enc='$EDITOR ~/.config/nvim/'
+alias privO='cd "$privobs"'
+alias privB='cd "$privbew"'
+alias workO='cd "$workobs"'
+alias workN='cd "$workdir"'
+alias nvwork='cd "$workobs" && nvim .'
+alias lg='lazygit'
+alias ld='lazydocker'
+alias ssdmount='sudo diskutil mount -mountpoint /Volumes/ext-hub/ /dev/disk5s1'
+alias cdf='cd "$(find * -type d | fzf)"'
+alias df='df -h'
+alias ds='du -hs'
+alias sa='du -hd 1'
+alias mv='mv -iv'
+alias cp='cp -iv'
+alias desktop='cd ~/Desktop/'
+alias music='cd ~/Music/'
+alias ..='cd ..'
+alias ...='cd ../..'
+alias ....='cd ../../..'
+alias numFiles='ls -1 | wc -l'
+alias tt='taskwarrior-tui'
+alias ts='task sync'
+alias hacker='docker run --rm -it bcbcarl/hollywood'
+alias cmm='chezmoi'
+alias bss='browser-sync start --server --files "*.js, *.html, *.css"'
+
+# Advent of Code, https://github.com/hyper-neutrino/advent-of-code
+alias aos='python3 code.py < input.txt'
+alias aot='echo -ne; python3 code.py < test.txt; echo -ne'
+alias aoc='echo -ne; python3 code.py < test.txt; echo -ne; python3 code.py < input.txt'
