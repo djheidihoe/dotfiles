@@ -5,10 +5,10 @@ return {
     -- See `:help ibl`
     main = 'ibl',
     opts = {
-      indent = {
-        char = '│',
-        tab_char = '│',
-      },
+      -- indent = {
+      --   char = '│',
+      --   tab_char = '│',
+      -- },
       scope = { enabled = false },
       exclude = {
         filetypes = {
@@ -30,7 +30,7 @@ return {
 
   {
     'echasnovski/mini.indentscope',
-    version = false, -- wait till new 0.7.0 release to put it back on semver
+    version = '*', -- wait till new 0.7.0 release to put it back on semver
     opts = {
       -- symbol = "▏",
       symbol = '│',
