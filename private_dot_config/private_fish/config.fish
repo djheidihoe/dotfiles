@@ -50,9 +50,11 @@ alias python="python3.12"
 # Abbr'sss
 abbr dtoday "find . -ctime -1 -type d -not -path '*alte*' | sort"
 abbr ftoday "find . -ctime -1 -type f -not -path '*alte*' | sort"
-abbr ls "lsd"
-abbr ll "lsd -al"
-abbr llt "lsd -al -tr"
+if type -q lsd
+    abbr ls "lsd"
+    abbr ll "lsd -al"
+    abbr llt "lsd -al -tr"
+end
 abbr gs "git status"
 abbr gd "git diff"
 abbr glg "git log --oneline --decorate --graph --parents --all"
