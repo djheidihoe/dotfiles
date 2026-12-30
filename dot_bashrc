@@ -112,6 +112,11 @@ if declare -F __git_ps1 >/dev/null; then
 else
   PS1='\[\e[32m\]\w\[\e[0m\] '
 fi
+# Starship replaces the prompt above if it is installed and runs
+if command -v starship >/dev/null && starship_init=$(starship init bash 2>/dev/null); then
+  eval "$starship_init"
+fi
+unset starship_init
 
 # Aliases (the fish abbreviations)
 alias python='python3.12'
