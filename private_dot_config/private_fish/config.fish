@@ -12,7 +12,10 @@ export PATH="$PATH:/Users/andreas/.docker/bin"
 #
 #
 
-source /Applications/Ghostty.app/Contents/Resources/ghostty/shell-integration/fish/vendor_conf.d/ghostty-shell-integration.fish
+set -l ghostty_integration /Applications/Ghostty.app/Contents/Resources/ghostty/shell-integration/fish/vendor_conf.d/ghostty-shell-integration.fish
+if test -r $ghostty_integration
+    source $ghostty_integration
+end
 
 
 set PATH $PATH /Users/andreas/Nextcloud/Files/terminal
@@ -54,6 +57,9 @@ if type -q lsd
     abbr ls "lsd"
     abbr ll "lsd -al"
     abbr llt "lsd -al -tr"
+else
+    abbr ll "ls -al"
+    abbr llt "ls -altr"
 end
 abbr gs "git status"
 abbr gd "git diff"

@@ -122,6 +122,9 @@ if command -v lsd >/dev/null; then
   alias ls='lsd'
   alias ll='lsd -al'
   alias llt='lsd -al -tr'
+else
+  alias ll='ls -al'
+  alias llt='ls -altr'
 fi
 alias gs='git status'
 alias gd='git diff'

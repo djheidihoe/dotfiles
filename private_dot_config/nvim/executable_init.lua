@@ -716,7 +716,28 @@ require('lazy').setup({
 
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
+    branch = 'master', -- the default 'main' branch is a rewrite without nvim-treesitter.configs
     build = ':TSUpdate',
+    init = function()
+      -- The master branch expects single nodes (`all = false`), but newer Neovim
+      -- always passes lists of nodes. Unwrap them, or markdown highlighting crashes.
+      local query = require 'vim.treesitter.query'
+      for _, name in ipairs { 'add_predicate', 'add_directive' } do
+        local add = query[name]
+        query[name] = function(id, handler, opts)
+          if type(opts) ~= 'table' or opts.all ~= false then
+            return add(id, handler, opts)
+          end
+          return add(id, function(match, ...)
+            local nodes = {}
+            for capture, node in pairs(match) do
+              nodes[capture] = type(node) == 'table' and node[#node] or node
+            end
+            return handler(nodes, ...)
+          end, opts)
+        end
+      end
+    end,
     config = function()
       -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
 
