@@ -22,7 +22,6 @@ export HOMEBREW_CLEANUP_MAX_AGE_DAYS=7
 
 export ANDROID_HOME="$HOME/git/android_sdk"
 export ZED_VAR="$HOME/git/ad"
-export MODULAR_HOME="$HOME/.modular"
 
 path_add "$HOME/.docker/bin"
 path_add "$HOME/Nextcloud/Files/terminal"
@@ -31,7 +30,6 @@ path_add "$ANDROID_HOME/platform-tools" front
 path_add "$ANDROID_HOME/cmdline-tools/latest/bin" front
 path_add /opt/homebrew/opt/bison/bin front
 path_add /Library/Frameworks/Python.framework/Versions/3.12/bin front
-path_add "$MODULAR_HOME/pkg/packages.modular.com_mojo/bin" front
 path_add "$HOME/.pdtm/go/bin" front
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 export PATH
