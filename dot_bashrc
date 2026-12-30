@@ -1,0 +1,10 @@
+[ -f ~/.fzf.bash ] && source ~/.fzf.bash
+# comment in bashrc because of chezmoi test
+. "$HOME/.cargo/env"
+alias python=python3
+
+ipscat() {
+  local q="${*:-^}"
+  [[ $q =~ ^[0-9xX]{1,3}$ ]] && q="^${q//[xX]/[0-9]}"
+  python3 -c "from http import HTTPStatus as H; [print(s.value, s.phrase, '-', s.description) for s in H]" | grep -iE -- "$q"
+}
