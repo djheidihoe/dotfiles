@@ -6,9 +6,61 @@ Managed with [chezmoi](https://www.chezmoi.io/).
 chezmoi init --apply djheidihoe
 ```
 
-Managed so far: bash (`.bashrc`, `.bash_profile`), fish, nvim, `.gitconfig`.
+Managed so far: bash (`.bashrc`, `.bash_profile`, `.inputrc`), fzf preview, fish, nvim, `.gitconfig`.
 
 `private_dot_config/http-status.md` is not applied to `$HOME`; it's fetched raw from `main` by the `ipcurl` function (bash and fish).
+
+## Tools to install
+
+The shell works without the nice-to-have tools: `.bashrc` checks for them and
+skips or replaces what's missing.
+
+| Tool | What it's for | Without it |
+|---|---|---|
+| **Needed** | | |
+| chezmoi | installs and updates these dotfiles | |
+| delta | colours for `git diff` and `git log` | git shows an error, `.gitconfig` uses it as pager |
+| neovim | editor | falls back to vim, vi or nano |
+| ripgrep, make, a C compiler | search and syntax colours in nvim | those parts of nvim don't work |
+| **Nice to have** | | |
+| starship | prompt | simple green prompt |
+| fzf | `Ctrl-R` history search, `ff`, `eff`, `sff`, `cdf`, `nvf` | those don't work |
+| bat | colours in `ff` previews and man pages | plain text |
+| chafa | pictures in `ff` (Ghostty, kitty, ...) | shows the file type instead |
+| lsd | `ls`, `ll`, `llt` with icons | normal `ls` |
+| zoxide | `z name` jumps to a folder | no `z` |
+| bash-completion | better Tab completion | basic completion |
+| wl-clipboard | clipboard on Linux (Wayland): `pbpaste` | `pbpaste` needs xclip or xsel |
+| **Only if you use them** | | |
+| git-lfs | git repos with large files | those repos fail to check out |
+| lazygit, lazydocker | `lg`, `ld` | |
+| yt-dlp, wget, pandoc | `ytll`, `getmd`, `getmd2` | |
+
+The icons in lsd, starship and nvim need a [Nerd Font](https://www.nerdfonts.com/) in the terminal.
+
+Arch / Omarchy:
+
+```sh
+sudo pacman -S --needed chezmoi git-delta neovim ripgrep base-devel \
+  starship fzf bat chafa lsd zoxide bash-completion wl-clipboard
+```
+
+macOS (its own bash is from 2007, so this installs a current one):
+
+```sh
+xcode-select --install
+brew install bash chezmoi git-delta neovim ripgrep \
+  starship fzf bat chafa lsd zoxide bash-completion@2
+```
+
+Windows (then use Git Bash; make and a C compiler are not included):
+
+```sh
+for id in twpayne.chezmoi dandavison.delta Neovim.Neovim BurntSushi.ripgrep.MSVC \
+  Starship.Starship junegunn.fzf sharkdp.bat hpjansson.Chafa lsd-rs.lsd ajeetdsouza.zoxide; do
+  winget install --exact --id "$id"
+done
+```
 
 ## Local secrets and paths
 
