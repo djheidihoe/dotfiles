@@ -1,0 +1,18 @@
+# Test setups for nvim, started with nvk, nvl and nvq (NVIM_APPNAME).
+# chezmoi clones each one on machines that don't have it yet, and otherwise
+# updates it with a fast-forward pull, which keeps local test changes.
+
+[".config/nvim-kickstart"]
+    type = "git-repo"
+    url = "https://github.com/djheidihoe/kickstart.nvim.git"
+    pull.args = ["--ff-only", "--no-rebase"]
+
+[".config/nvim-lazy"]
+    type = "git-repo"
+    url = "https://github.com/LazyVim/starter.git"
+    pull.args = ["--ff-only", "--no-rebase"]
+
+[".config/nvim-quarto"]
+    type = "git-repo"
+    url = "https://github.com/jmbuhr/quarto-nvim-kickstarter.git"
+    pull.args = ["--ff-only", "--no-rebase"]

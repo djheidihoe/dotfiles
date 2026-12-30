@@ -1,0 +1,19 @@
+# ~/.profile: login shells. bash reads it through ~/.bash_profile (macOS,
+# Linux, Git Bash on Windows). Plain sh syntax, and every part checks first,
+# so a machine without Homebrew, cargo or nvm skips that part.
+
+# Homebrew: macOS (Apple Silicon, then Intel), then Linux
+for brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+  if [ -x "$brew" ]; then
+    eval "$("$brew" shellenv)"
+    break
+  fi
+done
+unset brew
+
+# Rust (rustup)
+[ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
+
+# Node versions (nvm)
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"

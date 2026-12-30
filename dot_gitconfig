@@ -5,11 +5,9 @@
 	required = true
 [user]
 	email = djheidihoe@gmail.com
-	name = djheidihoe mbp
+	name = djheidihoe
 [init]
 	defaultBranch = main
-[core]
-	excludesfile = /Users/andreas/.gitignore
 [pull]
 	rebase = true
 

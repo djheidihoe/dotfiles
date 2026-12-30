@@ -1,2 +1,4 @@
 .config/nvim/lua/custom/plugins/chatGPT.lua
 .config/nvim/lua/custom/plugins/spelling.vim
+.config/fish/functions/fzf_key_bindings.fish
+.config/fish/functions/fish_user_key_bindings.fish
