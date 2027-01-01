@@ -21,6 +21,36 @@ vim.opt.softtabstop = 4
 vim.opt.shiftwidth = 4
 vim.opt.wrap = true
 
+-- Windows: use Git Bash instead of cmd.exe for :!, :.!, :r ! and :terminal.
+-- Found next to git.exe (Git\cmd\git.exe or Git\mingw64\bin\git.exe), so it is
+-- never the WSL bash in System32. Without Git for Windows, cmd.exe stays.
+local function git_bash()
+  local git = vim.fn.exepath 'git'
+  if git == '' then
+    return nil
+  end
+  local dir = vim.fs.dirname(vim.fs.normalize(git))
+  for _ = 1, 2 do
+    dir = vim.fs.dirname(dir)
+    local bash = dir .. '/bin/bash.exe'
+    if vim.uv.fs_stat(bash) then
+      return bash
+    end
+  end
+  return nil
+end
+if vim.fn.has 'win32' == 1 then
+  local bash = git_bash()
+  if bash then
+    vim.o.shell = '"' .. bash .. '"' -- quoted: the path has a space (Program Files)
+    vim.o.shellcmdflag = '-c'
+    vim.o.shellquote = ''
+    vim.o.shellxquote = ''
+    vim.o.shellredir = '>%s 2>&1'
+    vim.o.shellpipe = '2>&1 | tee'
+  end
+end
+
 -- Load ~/.bashrc (non-interactive part) for :! and :.! filters, when the shell is bash
 local bashrc = vim.fs.normalize '~/.bashrc'
 if vim.o.shell:match 'bash' and vim.uv.fs_stat(bashrc) then

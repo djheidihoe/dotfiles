@@ -1,0 +1,7 @@
+{{- /* "Work machine?" skips .gitconfig and the global git ignore.
+       Asked once at the first "chezmoi init" on a machine; the answer stays in
+       ~/.config/chezmoi/chezmoi.toml. Existing machines: chezmoi init --promptDefaults
+       (answers no). Change it later in that file. */ -}}
+{{- $work := promptBoolOnce . "work" "Work machine" false -}}
+[data]
+    work = {{ $work }}

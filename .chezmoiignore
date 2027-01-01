@@ -8,3 +8,11 @@ README.md
 .config/nvim/lazy-lock.json
 .config/tmux/plugins
 .config/tmux/scripts
+
+# Work machines: leave git config alone (IT, Git Credential Manager/SSO) and
+# don't hide files in work repos with the global ignore list.
+# A machine that hasn't answered the question yet counts as personal.
+{{- if dig "work" false . }}
+.gitconfig
+.config/git/ignore
+{{- end }}
