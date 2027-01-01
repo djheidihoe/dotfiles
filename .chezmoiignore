@@ -6,6 +6,7 @@ README.md
 .config/fish/config.fish.ignored
 .config/http-status.md
 .config/nvim/lazy-lock.json
+.config/nvim/CLAUDE.md
 .config/tmux/plugins
 .config/tmux/scripts
 
