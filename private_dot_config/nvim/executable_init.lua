@@ -101,8 +101,6 @@ vim.opt.hlsearch = true
 vim.keymap.set("n", "<Esc>", "<cmd>nohlsearch<CR>")
 
 -- Diagnostic keymaps
-vim.keymap.set("n", "[d", vim.diagnostic.goto_prev, { desc = "Go to previous [D]iagnostic message" })
-vim.keymap.set("n", "]d", vim.diagnostic.goto_next, { desc = "Go to next [D]iagnostic message" })
 vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, { desc = "Show diagnostic [E]rror messages" })
 vim.keymap.set("n", "<leader>q", vim.diagnostic.setloclist, { desc = "Open diagnostic [Q]uickfix list" })
 
@@ -224,20 +222,25 @@ function SetMakeprgAndCompiler()
 	end
 end
 
-vim.api.nvim_exec(
-	[[
- autocmd filetype * lua SetMakeprgAndCompiler()
-]],
-	false
-)
+vim.api.nvim_create_autocmd("FileType", {
+	group = vim.api.nvim_create_augroup("set-makeprg", { clear = true }),
+	callback = SetMakeprgAndCompiler,
+})
 
 -- vim.g.grep_command = 'rg --vimgrep'
 -- vim.g.grepprg = 'rg --vimgrep'
 
-vim.cmd([[ autocmd TextYankPost * silent! lua vim.highlight.on_yank {higroup="IncSearch", timeout=200} ]])
+-- Flash yanked text. Nvim 0.13 renamed on_yank to hl_op.
+vim.api.nvim_create_autocmd("TextYankPost", {
+	group = vim.api.nvim_create_augroup("highlight-yank", { clear = true }),
+	callback = function()
+		local highlight = vim.hl.hl_op or vim.hl.hl_op
+		highlight({ higroup = "IncSearch", timeout = 200 })
+	end,
+})
 
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
+if not vim.uv.fs_stat(lazypath) then
 	local lazyrepo = "https://github.com/folke/lazy.nvim.git"
 	vim.fn.system({ "git", "clone", "--filter=blob:none", "--branch=stable", lazyrepo, lazypath })
 end ---@diagnostic disable-next-line: undefined-field

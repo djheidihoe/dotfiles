@@ -1,17 +1,9 @@
+-- Word lookup with :Telescope thesaurus lookup. Datamuse needs no API key.
 return {
   {
-    'nvim-telescope/telescope.nvim',
-    opts = {
-      extensions = {
-        thesaurus = {
-          provider = 'datamuse',
-        },
-      },
-    },
+    'rafi/telescope-thesaurus.nvim',
+    init = function()
+      vim.g.thesaurus = { provider = 'datamuse' }
+    end,
   },
-  --   {
-  --     'ron89/thesaurus_query.vim',
-  --     vim.g.tq_language == { 'en', 'de' },
-  --     vim.g.tq_enabled_backends == { 'openoffice_en', 'mthesaur_txt', 'openthesaurus_de', 'datamuse_com' },
-  --   },
 }
