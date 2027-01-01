@@ -20,5 +20,10 @@ CLAUDE.md
 .config/fish
 {{- end }}
 
+# No Ghostty on Windows
+{{- if eq .chezmoi.os "windows" }}
+.config/ghostty
+{{- end }}
+
 # Install lists, run from the repo (see README), not copied to the home folder
 packages

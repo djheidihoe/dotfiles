@@ -17,7 +17,7 @@ file=${1/#\~\//$HOME/}
 
 # Added to fzf's original: remove the previous picture. chafa doesn't do it, so
 # pictures would pile up in terminals with kitty graphics.
-if [[ $KITTY_WINDOW_ID || $GHOSTTY_RESOURCES_DIR || $TERM_PROGRAM == WezTerm ]]; then
+if [[ $KITTY_WINDOW_ID || $GHOSTTY_RESOURCES_DIR || $TERM_PROGRAM == WezTerm || $TERM_PROGRAM == rex || $TERM =~ ^xterm-(ghostty|rex)$ ]]; then
   printf '\e_Ga=d,d=A\e\\'
 fi
 
@@ -75,7 +75,12 @@ if [[ $KITTY_WINDOW_ID ]] || [[ $GHOSTTY_RESOURCES_DIR ]] && command -v kitten >
 
 # 2. Use chafa with Sixel output
 elif command -v chafa > /dev/null; then
-  chafa -s "$dim" "$file"
+  # Added to fzf's original: chafa doesn't know Rex, which has kitty graphics
+  if [[ $TERM_PROGRAM == rex || $TERM == xterm-rex ]]; then
+    chafa -f kitty -s "$dim" "$file"
+  else
+    chafa -s "$dim" "$file"
+  fi
   # Add a new line character so that fzf can display multiple images in the preview window
   echo
 

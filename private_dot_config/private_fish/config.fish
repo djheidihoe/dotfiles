@@ -134,7 +134,7 @@ function ff
     fzf --preview "bash '$HOME/.config/fzf/fzf-preview.sh' {}" $argv
     set -l result $status
     # Remove the last picture from the screen (kitty graphics)
-    if set -q KITTY_WINDOW_ID; or set -q GHOSTTY_RESOURCES_DIR; or test "$TERM_PROGRAM" = WezTerm
+    if set -q KITTY_WINDOW_ID; or set -q GHOSTTY_RESOURCES_DIR; or contains -- "$TERM_PROGRAM" WezTerm rex; or contains -- "$TERM" xterm-ghostty xterm-rex
         printf '\e_Ga=d,d=A\e\\' >/dev/tty
     end
     return $result

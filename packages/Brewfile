@@ -7,6 +7,7 @@ brew "zoxide"
 brew "fzf"
 brew "eza"
 brew "bat"
+brew "chafa"             # pictures in ff
 brew "tmux"
 brew "git"
 brew "git-delta"

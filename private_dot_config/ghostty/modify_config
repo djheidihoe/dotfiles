@@ -1,0 +1,9 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- /* Only touches one line; the rest of the file stays as it is on each machine. */ -}}
+{{- $want := "shell-integration-features = no-cursor,ssh-env,ssh-terminfo" -}}
+{{- $re := "(?m)^shell-integration-features[ \t]*=.*$" -}}
+{{- if regexMatch $re .chezmoi.stdin -}}
+{{ regexReplaceAllLiteral $re .chezmoi.stdin $want }}
+{{- else -}}
+{{ .chezmoi.stdin }}{{ if and .chezmoi.stdin (not (hasSuffix "\n" .chezmoi.stdin)) }}{{ "\n" }}{{ end }}{{ $want }}{{ "\n" }}
+{{- end -}}

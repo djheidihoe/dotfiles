@@ -16,6 +16,7 @@ chezmoi init --apply djheidihoe
 | `.config/fish/config.fish` | fish, the second shell; follows `.bashrc` |
 | `.config/starship.toml` | prompt for both shells |
 | `.config/fzf/fzf-preview.sh` | previews for `ff` (text and pictures) |
+| `.config/ghostty/config` | only the `shell-integration-features` line (pictures in `ff` over ssh); the rest stays per machine; not on Windows |
 | `.config/nvim` | editor (based on kickstart.nvim) |
 | `.config/tmux/tmux.conf` | tmux; no plugins, Catppuccin status line at the top (needs a Nerd Font) |
 | `.gitconfig`, `.config/git/ignore` | git settings and the global ignore list |
@@ -58,6 +59,16 @@ The icons in eza, starship and nvim need a [Nerd Font](https://www.nerdfonts.com
 `packages/` has a short list per OS: `Brewfile` (macOS), `arch.txt` (Arch /
 Omarchy), `winget.txt` (Windows). Neovim, fish and languages aren't in them:
 add those per machine.
+
+## Pictures over ssh
+
+`ff` shows real pictures over ssh if the other machine knows which terminal you
+use. Set this up on the machine you connect **from**; chafa is needed on the other.
+
+- **Ghostty**: nothing to do, `ssh-terminfo` is set by these dotfiles. After the
+  first `chezmoi apply`, reload the config and open a new window.
+- **Rex**: once per Mac `rex terminfo setup`, then once per host, with the name you
+  use for ssh: `rex terminfo host install <host>`. Open a new terminal afterwards.
 
 ## New machine
 

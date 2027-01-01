@@ -155,7 +155,7 @@ ff() {
   fzf --preview "bash '$HOME/.config/fzf/fzf-preview.sh' {}" "$@"
   result=$?
   # Remove the last picture from the screen (kitty graphics)
-  if [[ $KITTY_WINDOW_ID || $GHOSTTY_RESOURCES_DIR || $TERM_PROGRAM == WezTerm ]]; then
+  if [[ $KITTY_WINDOW_ID || $GHOSTTY_RESOURCES_DIR || $TERM_PROGRAM == WezTerm || $TERM_PROGRAM == rex || $TERM =~ ^xterm-(ghostty|rex)$ ]]; then
     printf '\e_Ga=d,d=A\e\\' >/dev/tty
   fi
   return $result
