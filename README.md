@@ -17,7 +17,7 @@ chezmoi init --apply djheidihoe
 | `.config/starship.toml` | prompt for both shells |
 | `.config/fzf/fzf-preview.sh` | previews for `ff` (text and pictures) |
 | `.config/nvim` | editor (based on kickstart.nvim) |
-| `.config/tmux/tmux.conf` | tmux; fetches its plugins (TPM) the first time it starts |
+| `.config/tmux/tmux.conf` | tmux; no plugins, Catppuccin status line at the top (needs a Nerd Font) |
 | `.gitconfig`, `.config/git/ignore` | git settings and the global ignore list |
 | `.chezmoiexternal.toml` | nvim test setups, cloned on the first `chezmoi apply` (see below) |
 
