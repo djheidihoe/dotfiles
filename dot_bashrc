@@ -16,6 +16,9 @@ path_add() {
   esac
 }
 
+# No locale from the terminal? Use UTF-8 (else bash-completion makes bash 5.3 warn)
+[ -n "${LC_ALL}${LC_CTYPE}${LANG}" ] || export LANG=en_US.UTF-8
+
 # Homebrew automatic cleanup
 export HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS=1
 export HOMEBREW_CLEANUP_MAX_AGE_DAYS=7

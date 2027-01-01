@@ -17,6 +17,9 @@ for brew in /opt/homebrew/bin/brew /home/linuxbrew/.linuxbrew/bin/brew
 end
 set -e brew
 
+# No locale from the terminal? Use UTF-8, like bash
+set -q LC_ALL; or set -q LC_CTYPE; or set -q LANG; or set -gx LANG en_US.UTF-8
+
 # Homebrew automatic cleanup
 set -gx HOMEBREW_CLEANUP_PERIODIC_FULL_DAYS 1
 set -gx HOMEBREW_CLEANUP_MAX_AGE_DAYS 7
