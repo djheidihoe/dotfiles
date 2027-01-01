@@ -112,7 +112,9 @@ command -v fzf >/dev/null && eval "$(fzf --bash)"
   builtin source "$GHOSTTY_RESOURCES_DIR/shell-integration/bash/ghostty.bash"
 
 # Prompt: green cwd + git status, like the fish prompt
-[ -r /opt/homebrew/etc/bash_completion.d/git-prompt.sh ] && . /opt/homebrew/etc/bash_completion.d/git-prompt.sh
+# git-prompt.sh: Homebrew (Apple Silicon, Intel), Arch, Fedora, Debian. Git Bash loads its own.
+for f in {/opt/homebrew,/usr/local}/etc/bash_completion.d/git-prompt.sh /usr/share/git/completion/git-prompt.sh \
+  /usr/share/git-core/contrib/completion/git-prompt.sh /usr/lib/git-core/git-sh-prompt; do [ -r "$f" ] && . "$f" && break; done; unset f
 GIT_PS1_SHOWDIRTYSTATE=1
 GIT_PS1_SHOWSTASHSTATE=1
 GIT_PS1_SHOWUNTRACKEDFILES=1

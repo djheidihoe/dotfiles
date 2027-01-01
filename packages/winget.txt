@@ -1,0 +1,13 @@
+# Windows: the tools these dotfiles use. Git.Git and twpayne.chezmoi come
+# first (README). Neovim, languages (node, go, ...): install as needed.
+Starship.Starship
+ajeetdsouza.zoxide
+junegunn.fzf
+eza-community.eza
+sharkdp.bat
+dandavison.delta
+GitHub.cli
+BurntSushi.ripgrep.MSVC   # nvim search
+sharkdp.fd                # nvim search
+zig.zig                   # C compiler for nvim (treesitter, fzf-native)
+DEVCOM.JetBrainsMonoNerdFont

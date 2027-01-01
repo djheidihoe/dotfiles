@@ -1,0 +1,19 @@
+# Arch / Omarchy: the tools these dotfiles use. Neovim, fish, languages
+# (node, go, ...): install per machine as needed.
+bash-completion
+starship
+zoxide
+fzf
+eza
+bat
+tmux
+git
+git-delta
+github-cli
+chezmoi
+ripgrep          # nvim search
+fd               # nvim search
+zig              # C compiler for nvim (treesitter, fzf-native)
+unzip            # nvim: Mason unpacks with it
+wl-clipboard     # pbpaste on Wayland
+ttf-jetbrains-mono-nerd

@@ -35,9 +35,10 @@ check for them and skip or replace what's missing.
 |---|---|---|
 | **Needed** | | |
 | chezmoi, git | install and update these dotfiles | |
-| delta | colours for `git diff` and `git log` | git shows an error, `.gitconfig` uses it as pager |
-| neovim | editor | falls back to vim, vi or nano |
-| ripgrep, make, a C compiler | search and syntax colours in nvim | those parts of nvim don't work |
+| delta | colours for `git diff` and `git log` | plain git output (only set in `.gitconfig` if installed) |
+| neovim | editor, installed or built per machine | falls back to vim, vi or nano |
+| ripgrep, fd, zig (or make and a C compiler) | search and syntax colours in nvim | those parts of nvim don't work |
+| go, node, python | language servers in nvim: gopls; pyright, ts_ls; ruff | nvim skips those servers, installs them once the language is there |
 | **Nice to have** | | |
 | starship | prompt | simple green prompt |
 | fzf | `Ctrl-R` history search, `ff`, `eff`, `sff`, `cdf` | those don't work |
@@ -54,32 +55,61 @@ check for them and skip or replace what's missing.
 
 The icons in eza, starship and nvim need a [Nerd Font](https://www.nerdfonts.com/) in the terminal.
 
-Arch / Omarchy:
+`packages/` has a short list per OS: `Brewfile` (macOS), `arch.txt` (Arch /
+Omarchy), `winget.txt` (Windows). Neovim, fish and languages aren't in them:
+add those per machine.
+
+## New machine
+
+**1. git and chezmoi**, the only things needed up front:
+
+| OS | How |
+|---|---|
+| macOS | `xcode-select --install` (git), then [Homebrew](https://brew.sh), then `brew install chezmoi` |
+| Arch / Omarchy | `sudo pacman -S --needed git chezmoi` |
+| Windows | in PowerShell: `winget install -e --id Git.Git` and `winget install -e --id twpayne.chezmoi`, then open **Git Bash** for everything else |
+
+**2. The dotfiles.** chezmoi asks once: *Work machine?* Answer `y` only on a
+work computer. It then leaves `.gitconfig` and the global git ignore alone (IT,
+SSO and the company's credential helper stay as they are) and skips fish.
+The answer is kept in `~/.config/chezmoi/chezmoi.toml`; change it there.
 
 ```sh
-sudo pacman -S --needed chezmoi git git-delta neovim ripgrep base-devel \
-  starship fzf bat chafa eza zoxide bash-completion wl-clipboard
+chezmoi init --apply djheidihoe
 ```
 
-macOS (its own bash is from 2007, so this installs a current one and makes it
-the login shell):
+Machines set up before the question existed: run `chezmoi init --promptDefaults`
+once (answers no).
+
+**3. The tools** from the list for this OS. Safe to run again:
 
 ```sh
-xcode-select --install
-brew install bash chezmoi git-delta neovim ripgrep \
-  starship fzf bat chafa eza zoxide bash-completion@2
-echo "$(brew --prefix)/bin/bash" | sudo tee -a /etc/shells
-chsh -s "$(brew --prefix)/bin/bash"
+bash "$(chezmoi source-path)/packages/install.sh"
 ```
 
-Windows (then use Git Bash; make and a C compiler are not included):
+On Windows each tool is tried for your user only first (no admin). Then run
+`chezmoi apply` once more: `.gitconfig` only uses delta and gh once they're installed.
 
-```sh
-for id in twpayne.chezmoi Git.Git dandavison.delta Neovim.Neovim BurntSushi.ripgrep.MSVC \
-  Starship.Starship junegunn.fzf sharkdp.bat hpjansson.Chafa eza-community.eza ajeetdsouza.zoxide; do
-  winget install --exact --id "$id"
-done
-```
+**4. Per OS:**
+
+- macOS: the default shell is zsh, which these dotfiles don't cover. Make the
+  current bash the login shell:
+  ```sh
+  echo "$(brew --prefix)/bin/bash" | sudo tee -a /etc/shells
+  chsh -s "$(brew --prefix)/bin/bash"
+  ```
+  No admin (work Mac)? `chsh -s /bin/bash` uses the old bash 3.2, which works
+  too, without `autocd` and `**`.
+- Windows: start Git Bash as a login shell. In Windows Terminal the command is
+  `bash.exe -l -i`; the Git Bash shortcut already does it.
+- Windows: nvim reads `~/.config/nvim` when it's started from Git Bash. So it
+  does the same when started from the Start menu or Explorer, set this once
+  (PowerShell or cmd, no admin; applies to new windows):
+  ```
+  setx XDG_CONFIG_HOME "%USERPROFILE%\.config"
+  ```
+- Windows: nvim uses Git Bash for `:!`, `:r !` and `:terminal` (found next to
+  `git.exe`; not with Scoop's Git).
 
 ## nvim test setups
 

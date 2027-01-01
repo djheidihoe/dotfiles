@@ -1,0 +1,18 @@
+# macOS: the tools these dotfiles use. Neovim, fish, languages (node, go, ...):
+# install per machine as needed.
+brew "bash"              # bash 5 (macOS has 3.2)
+brew "bash-completion@2"
+brew "starship"
+brew "zoxide"
+brew "fzf"
+brew "eza"
+brew "bat"
+brew "tmux"
+brew "git"
+brew "git-delta"
+brew "gh"
+brew "chezmoi"
+brew "ripgrep"           # nvim search
+brew "fd"                # nvim search
+brew "zig"               # C compiler for nvim (treesitter, fzf-native)
+cask "font-jetbrains-mono-nerd-font"

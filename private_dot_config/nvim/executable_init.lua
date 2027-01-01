@@ -300,14 +300,24 @@ require('lazy').setup({
       { -- If encountering errors, see telescope-fzf-native README for install instructions
         'nvim-telescope/telescope-fzf-native.nvim',
 
-        -- `build` is used to run some command when the plugin is installed/updated.
-        -- This is only run then, not every time Neovim starts up.
-        build = 'make',
+        -- `build` runs when the plugin is installed or updated, not at every start.
+        -- With make: the plugin's Makefile. Without (Windows): zig cc, same flags.
+        build = function(plugin)
+          local cmd = { 'make' }
+          if vim.fn.executable 'make' == 0 then
+            local lib = vim.fn.has 'win32' == 1 and 'libfzf.dll' or 'libfzf.so'
+            vim.fn.mkdir(plugin.dir .. '/build', 'p')
+            cmd = { 'zig', 'cc', '-O3', '-Wall', '-fpic', '-std=gnu99', '-shared', 'src/fzf.c', '-o', 'build/' .. lib }
+          end
+          local result = vim.system(cmd, { cwd = plugin.dir, text = true }):wait()
+          if result.code ~= 0 then
+            error(table.concat(cmd, ' ') .. ' failed:\n' .. result.stderr)
+          end
+        end,
 
-        -- `cond` is a condition used to determine whether this plugin should be
-        -- installed and loaded.
+        -- `cond`: only install and load it if it can be built (make or zig)
         cond = function()
-          return vim.fn.executable 'make' == 1
+          return vim.fn.executable 'make' == 1 or vim.fn.executable 'zig' == 1
         end,
       },
       { 'nvim-telescope/telescope-ui-select.nvim' },
@@ -561,6 +571,13 @@ require('lazy').setup({
         'ruff', -- Used to lint, format and sort imports in python
         'prettierd', -- Used to format javascript and typescript
       })
+      -- Only what this machine can install. Install go, node or python later and
+      -- the next start installs the rest.
+      local py = vim.fn.has 'win32' == 1 and 'python' or 'python3'
+      local needs = { gopls = 'go', pyright = 'npm', ts_ls = 'npm', prettierd = 'npm', ruff = py }
+      ensure_installed = vim.tbl_filter(function(name)
+        return not needs[name] or vim.fn.executable(needs[name]) == 1
+      end, ensure_installed)
       require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
       for name, config in pairs(servers) do
