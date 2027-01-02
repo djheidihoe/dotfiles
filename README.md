@@ -9,18 +9,18 @@ chezmoi init --apply djheidihoe
 
 ## What's in here
 
-| File | What it does |
-|---|---|
-| `.profile` | login setup: Homebrew, Rust (cargo), Node (nvm), each only if installed |
-| `.bash_profile`, `.bashrc`, `.inputrc` | bash, the main shell |
-| `.config/fish/config.fish` | fish, the second shell; follows `.bashrc` |
-| `.config/starship.toml` | prompt for both shells |
-| `.config/fzf/fzf-preview.sh` | previews for `ff` (text and pictures) |
-| `.config/ghostty/config` | only the `shell-integration-features` line (pictures in `ff` over ssh); the rest stays per machine; not on Windows |
-| `.config/nvim` | editor (based on kickstart.nvim) |
-| `.config/tmux/tmux.conf` | tmux; no plugins, Catppuccin status line at the top (needs a Nerd Font) |
-| `.gitconfig`, `.config/git/ignore` | git settings and the global ignore list |
-| `.chezmoiexternal.toml` | nvim test setups, cloned on the first `chezmoi apply` (see below) |
+| File                                   | What it does                                                                                                       |
+| ---                                    | ---                                                                                                                |
+| `.profile`                             | login setup: Homebrew, Rust (cargo), Node (nvm), each only if installed                                            |
+| `.bash_profile`, `.bashrc`, `.inputrc` | bash, the main shell                                                                                               |
+| `.config/fish/config.fish`             | fish, the second shell; follows `.bashrc`                                                                          |
+| `.config/starship.toml`                | prompt for both shells                                                                                             |
+| `.config/fzf/fzf-preview.sh`           | previews for `ff` (text and pictures)                                                                              |
+| `.config/ghostty/config`               | only the `shell-integration-features` line (pictures in `ff` over ssh); the rest stays per machine; not on Windows |
+| `.config/nvim`                         | editor (based on kickstart.nvim)                                                                                   |
+| `.config/tmux/tmux.conf`               | tmux; no plugins, Catppuccin status line at the top (needs a Nerd Font)                                            |
+| `.gitconfig`, `.config/git/ignore`     | git settings and the global ignore list                                                                            |
+| `.chezmoiexternal.toml`                | nvim test setups, cloned on the first `chezmoi apply` (see below)                                                  |
 
 `private_dot_config/http-status.md` is not applied to `$HOME`; it's fetched raw
 from `main` by the `ipcurl` function (bash and fish).
@@ -32,27 +32,27 @@ When you change `.bashrc`, make the same change in `config.fish`.
 The shell works without the nice-to-have tools: `.bashrc` and `config.fish`
 check for them and skip or replace what's missing.
 
-| Tool | What it's for | Without it |
-|---|---|---|
-| **Needed** | | |
-| chezmoi, git | install and update these dotfiles | |
-| delta | colours for `git diff` and `git log` | plain git output (only set in `.gitconfig` if installed) |
-| neovim | editor, installed or built per machine | falls back to vim, vi or nano |
-| ripgrep, fd, zig (or make and a C compiler) | search and syntax colours in nvim | those parts of nvim don't work |
-| go, node, python | language servers in nvim: gopls; pyright, ts_ls; ruff | nvim skips those servers, installs them once the language is there |
-| **Nice to have** | | |
-| starship | prompt | simple green prompt |
-| fzf | `Ctrl-R` history search, `ff`, `eff`, `sff`, `cdf` | those don't work |
-| bat | colours in `ff` previews and man pages | plain text |
-| chafa | pictures in `ff` (Ghostty, kitty, ...) | shows the file type instead |
-| eza | `ls`, `ll`, `llt`, `ltree` with icons and git status | normal `ls` |
-| zoxide | `z name` jumps to a folder | no `z` |
-| bash-completion | better Tab completion | basic completion |
-| wl-clipboard | clipboard on Linux (Wayland): `pbpaste` | `pbpaste` needs xclip or xsel |
-| **Only if you use them** | | |
-| tmux | terminal multiplexer | |
-| git-lfs | git repos with large files | those repos fail to check out |
-| yt-dlp, pandoc | `ytll`, `getmd` | |
+| Tool                                        | What it's for                                         | Without it                                                         |
+| ---                                         | ---                                                   | ---                                                                |
+| **Needed**                                  |                                                       |                                                                    |
+| chezmoi, git                                | install and update these dotfiles                     |                                                                    |
+| delta                                       | colours for `git diff` and `git log`                  | plain git output (only set in `.gitconfig` if installed)           |
+| neovim                                      | editor, installed or built per machine                | falls back to vim, vi or nano                                      |
+| ripgrep, fd, zig (or make and a C compiler) | search and syntax colours in nvim                     | those parts of nvim don't work                                     |
+| go, node, python                            | language servers in nvim: gopls; pyright, ts_ls; ruff | nvim skips those servers, installs them once the language is there |
+| **Nice to have**                            |                                                       |                                                                    |
+| starship                                    | prompt                                                | simple green prompt                                                |
+| fzf                                         | `Ctrl-R` history search, `ff`, `eff`, `sff`, `cdf`    | those don't work                                                   |
+| bat                                         | colours in `ff` previews and man pages                | plain text                                                         |
+| chafa                                       | pictures in `ff` (Ghostty, kitty, ...)                | shows the file type instead                                        |
+| eza                                         | `ls`, `ll`, `llt`, `ltree` with icons and git status  | normal `ls`                                                        |
+| zoxide                                      | `z name` jumps to a folder                            | no `z`                                                             |
+| bash-completion                             | better Tab completion                                 | basic completion                                                   |
+| wl-clipboard                                | clipboard on Linux (Wayland): `pbpaste`               | `pbpaste` needs xclip or xsel                                      |
+| **Only if you use them**                    |                                                       |                                                                    |
+| tmux                                        | terminal multiplexer                                  |                                                                    |
+| git-lfs                                     | git repos with large files                            | those repos fail to check out                                      |
+| yt-dlp, pandoc                              | `ytll`, `getmd`                                       |                                                                    |
 
 The icons in eza, starship and nvim need a [Nerd Font](https://www.nerdfonts.com/) in the terminal.
 
@@ -74,11 +74,11 @@ use. Set this up on the machine you connect **from**; chafa is needed on the oth
 
 **1. git and chezmoi**, the only things needed up front:
 
-| OS | How |
-|---|---|
-| macOS | `xcode-select --install` (git), then [Homebrew](https://brew.sh), then `brew install chezmoi` |
-| Arch / Omarchy | `sudo pacman -S --needed git chezmoi` |
-| Windows | in PowerShell: `winget install -e --id Git.Git` and `winget install -e --id twpayne.chezmoi`, then open **Git Bash** for everything else |
+| OS             | How                                                                                                                                      |
+| ---            | ---                                                                                                                                      |
+| macOS          | `xcode-select --install` (git), then [Homebrew](https://brew.sh), then `brew install chezmoi`                                            |
+| Arch / Omarchy | `sudo pacman -S --needed git chezmoi`                                                                                                    |
+| Windows        | in PowerShell: `winget install -e --id Git.Git` and `winget install -e --id twpayne.chezmoi`, then open **Git Bash** for everything else |
 
 **2. The dotfiles.** chezmoi asks once: *Work machine?* Answer `y` only on a
 work computer. It then leaves `.gitconfig` and the global git ignore alone (IT,
@@ -127,11 +127,11 @@ On Windows each tool is tried for your user only first (no admin). Then run
 `nvk`, `nvl` and `nvq` start nvim with another config (`NVIM_APPNAME`), to try
 things without touching the main one:
 
-| Shortcut | Folder | Comes from |
-|---|---|---|
-| `nvk` | `~/.config/nvim-kickstart` | [djheidihoe/kickstart.nvim](https://github.com/djheidihoe/kickstart.nvim) |
-| `nvl` | `~/.config/nvim-lazy` | [LazyVim/starter](https://github.com/LazyVim/starter) |
-| `nvq` | `~/.config/nvim-quarto` | [jmbuhr/quarto-nvim-kickstarter](https://github.com/jmbuhr/quarto-nvim-kickstarter) |
+| Shortcut | Folder                     | Comes from                                                                          |
+| ---      | ---                        | ---                                                                                 |
+| `nvk`    | `~/.config/nvim-kickstart` | [djheidihoe/kickstart.nvim](https://github.com/djheidihoe/kickstart.nvim)           |
+| `nvl`    | `~/.config/nvim-lazy`      | [LazyVim/starter](https://github.com/LazyVim/starter)                               |
+| `nvq`    | `~/.config/nvim-quarto`    | [jmbuhr/quarto-nvim-kickstarter](https://github.com/jmbuhr/quarto-nvim-kickstarter) |
 
 chezmoi clones them on the first `chezmoi apply` and updates them with a
 fast-forward pull. Local changes stay, unless the same lines changed upstream:
@@ -143,12 +143,12 @@ Keys and machine-specific paths don't belong in this repo. Put them in
 `~/.config/fish/config.fish.ignored`. Bash and fish both load that file, and
 chezmoi ignores it. Everything in it is optional: set only what the machine needs.
 
-| Variable | Used by | If it's missing |
-|---|---|---|
-| `privobs` | nvim: obsidian.nvim ("personal" vault), `privO` | vault is skipped |
-| `workobs` | nvim: obsidian.nvim ("work" vault), `workO`, `nvwork` | vault is skipped |
-| `privbew` | `privB` | shortcut has no target |
-| `workdir` | `workN` | shortcut has no target |
+| Variable  | Used by                                  | If it's missing        |
+| ---       | ---                                      | ---                    |
+| `privobs` | nvim:  ("personal" vault), `privO`       | vault is skipped       |
+| `workobs` | nvim:  ("work" vault), `workO`, `nvwork` | vault is skipped       |
+| `privbew` | `privB`                                  | shortcut has no target |
+| `workdir` | `workN`                                  | shortcut has no target |
 
 To set up a new machine, create the file and make it readable only by you:
 
