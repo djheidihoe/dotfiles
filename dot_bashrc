@@ -31,8 +31,7 @@ path_add "$HOME/Nextcloud/Files/terminal"
 path_add "$ANDROID_HOME/emulator" front
 path_add "$ANDROID_HOME/platform-tools" front
 path_add "$ANDROID_HOME/cmdline-tools/latest/bin" front
-path_add /opt/homebrew/opt/bison/bin front
-path_add /Library/Frameworks/Python.framework/Versions/3.12/bin front
+path_add "$HOME/.local/bin" front
 path_add "$HOME/.pdtm/go/bin" front
 [ -f "$HOME/.cargo/env" ] && . "$HOME/.cargo/env"
 export PATH
