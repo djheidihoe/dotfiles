@@ -8,12 +8,14 @@ brew "fzf"
 brew "eza"
 brew "bat"
 brew "chafa"             # pictures in ff
+brew "poppler"           # PDFs in ff and rga
 brew "tmux"
 brew "git"
 brew "git-delta"
 brew "gh"
 brew "chezmoi"
 brew "ripgrep"           # nvim search
+brew "ripgrep-all"       # rga: search in PDFs, zip, ...
 brew "fd"                # nvim search
 brew "zig"               # C compiler for nvim (treesitter, fzf-native)
 cask "font-jetbrains-mono-nerd-font"

@@ -129,7 +129,7 @@ end
 type -q zoxide; and zoxide init fish | source
 
 # Find files with a preview: text through bat, images in Ghostty, kitty and others
-# if kitten or chafa is installed (the script comes from fzf)
+# if kitten or chafa is installed, PDFs with poppler (the script comes from fzf)
 function ff
     fzf --preview "bash '$HOME/.config/fzf/fzf-preview.sh' {}" $argv
     set -l result $status

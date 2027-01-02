@@ -7,6 +7,7 @@
 # - https://github.com/sharkdp/bat
 # - https://github.com/hpjansson/chafa
 # - https://iterm2.com/utilities/imgcat
+# - https://poppler.freedesktop.org (PDFs)
 
 if [[ $# -ne 1 ]]; then
   >&2 echo "usage: $0 FILENAME[:LINENO][:IGNORED]"
@@ -33,6 +34,28 @@ if [[ ! -r $file ]]; then
 fi
 
 type=$(file --brief --dereference --mime -- "$file")
+
+# Added to fzf's original: PDFs. The first page as a picture, or else the text
+# (Git for Windows comes with pdftotext). The picture goes through stdin: fzf
+# kills the preview when you move on, so a temp file could be left behind.
+icat_stdin=no
+if [[ $type =~ ^application/pdf ]]; then
+  [[ $file == -* ]] && file=./$file
+  has_kitten=
+  if [[ $KITTY_WINDOW_ID || $GHOSTTY_RESOURCES_DIR ]] && command -v kitten > /dev/null; then
+    has_kitten=1
+  fi
+  if command -v pdftoppm > /dev/null && { [[ $has_kitten ]] || command -v chafa > /dev/null; } &&
+    pdftotext -q -l 1 "$file" - > /dev/null 2>&1; then # can it be opened? (password, damaged)
+    exec < <(pdftoppm -q -png -f 1 -l 1 -scale-to 1400 "$file")
+    type=image/png
+    icat_stdin=yes
+    file=-
+  elif command -v pdftotext > /dev/null && text=$(pdftotext -q -layout -l 10 "$file" - 2> /dev/null) && [[ $text =~ [^[:space:]] ]]; then
+    printf '%s\n' "$text"
+    exit
+  fi
+fi
 
 if [[ ! $type =~ image/ ]]; then
   if [[ $type =~ =binary ]]; then
@@ -71,7 +94,8 @@ if [[ $KITTY_WINDOW_ID ]] || [[ $GHOSTTY_RESOURCES_DIR ]] && command -v kitten >
   # 2. The last line of the output is the ANSI reset code without newline.
   #    This confuses fzf and makes it render scroll offset indicator.
   #    So we remove the last line and append the reset code to its previous line.
-  kitten icat --clear --transfer-mode=memory --unicode-placeholder --stdin=no --place="$dim@0x0" "$file" | sed '$d' | sed $'$s/$/\e[m/'
+  if [[ $icat_stdin == yes ]]; then set --; else set -- "$file"; fi
+  kitten icat --clear --transfer-mode=memory --unicode-placeholder --stdin="$icat_stdin" --place="$dim@0x0" "$@" | sed '$d' | sed $'$s/$/\e[m/'
 
 # 2. Use chafa with Sixel output
 elif command -v chafa > /dev/null; then

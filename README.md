@@ -15,7 +15,7 @@ chezmoi init --apply djheidihoe
 | `.bash_profile`, `.bashrc`, `.inputrc` | bash, the main shell                                                                                               |
 | `.config/fish/config.fish`             | fish, the second shell; follows `.bashrc`                                                                          |
 | `.config/starship.toml`                | prompt for both shells                                                                                             |
-| `.config/fzf/fzf-preview.sh`           | previews for `ff` (text and pictures)                                                                              |
+| `.config/fzf/fzf-preview.sh`           | previews for `ff` (text, pictures and PDFs)                                                                        |
 | `.config/ghostty/config`               | only the `shell-integration-features` line (pictures in `ff` over ssh); the rest stays per machine; not on Windows |
 | `.config/nvim`                         | editor (based on kickstart.nvim)                                                                                   |
 | `.config/tmux/tmux.conf`               | tmux; no plugins, Catppuccin status line at the top (needs a Nerd Font)                                            |
@@ -45,6 +45,8 @@ check for them and skip or replace what's missing.
 | fzf                                         | `Ctrl-R` history search, `ff`, `eff`, `sff`, `cdf`    | those don't work                                                   |
 | bat                                         | colours in `ff` previews and man pages                | plain text                                                         |
 | chafa                                       | pictures in `ff` (Ghostty, kitty, ...)                | shows the file type instead                                        |
+| poppler                                     | PDFs in `ff`: first page as a picture (with chafa)    | the text if there is `pdftotext` (Git Bash has it)                 |
+| ripgrep-all                                 | `rga`: search in PDFs (with poppler), zip files, ...  | no `rga` (not in the Windows list)                                 |
 | eza                                         | `ls`, `ll`, `llt`, `ltree` with icons and git status  | normal `ls`                                                        |
 | zoxide                                      | `z name` jumps to a folder                            | no `z`                                                             |
 | bash-completion                             | better Tab completion                                 | basic completion                                                   |

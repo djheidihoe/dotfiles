@@ -11,7 +11,9 @@ git
 git-delta
 github-cli
 chezmoi
+poppler          # PDFs in ff and rga
 ripgrep          # nvim search
+ripgrep-all      # rga: search in PDFs, zip, ...
 fd               # nvim search
 zig              # C compiler for nvim (treesitter, fzf-native)
 unzip            # nvim: Mason unpacks with it
